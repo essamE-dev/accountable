@@ -1,3 +1,8 @@
+---
+name: brand
+description: Accountable fonts, colours and tone. Use for any UI work. 
+---
+
 # Brand
 
 ## Fonts
