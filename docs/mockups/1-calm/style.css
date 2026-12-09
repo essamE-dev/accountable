@@ -1,0 +1,67 @@
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root {
+  --midnight: #073B4C;
+  --mist: #CDD8DB;
+  --page: #F0F4F5;
+  --green: #06D6A0;
+  --green-ink: #057A5C;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --cerulean-ink: #0E7A9E;
+  --raspberry: #EF476F;
+  --raspberry-ink: #C8284F;
+  --muted: rgba(7, 59, 76, 0.65);
+  --soft: 0 1px 2px rgba(7, 59, 76, 0.04), 0 4px 16px rgba(7, 59, 76, 0.05);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Instrument Sans", sans-serif; color: var(--midnight); background: var(--page); font-size: 14px; display: flex; min-height: 100vh; }
+.mono { font-family: "JetBrains Mono", monospace; }
+
+/* Sidebar */
+.side { width: 240px; flex: none; background: var(--midnight); color: var(--mist); padding: 22px 16px; display: flex; flex-direction: column; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 12px; padding: 0 6px; }
+.brand img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; object-position: 33% 28%; }
+.brand b { font-size: 19px; color: #fff; font-weight: 600; letter-spacing: -0.01em; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: var(--mist); text-decoration: none; font-weight: 500; }
+.nav a.on { background: var(--green); color: var(--midnight); font-weight: 600; }
+.side .foot { margin-top: auto; font-size: 12px; color: rgba(205, 216, 219, 0.6); padding: 0 6px; }
+
+/* Main */
+main { flex: 1; padding: 28px 32px 40px; min-width: 0; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 22px; }
+.head h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.head .sub { font-family: "Instrument Serif", serif; font-style: italic; font-size: 19px; color: var(--muted); margin-top: 2px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--green); color: var(--midnight); border: 0; border-radius: 10px; padding: 10px 16px; font: 600 14px "Instrument Sans"; }
+.btn.ghost { background: #fff; box-shadow: var(--soft); }
+
+.panel { background: #fff; border-radius: 12px; box-shadow: var(--soft); padding: 20px 22px; }
+.panel h2 { font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.panel h2 small { font-weight: 500; font-size: 12px; color: var(--muted); }
+
+.grid { display: grid; gap: 18px; }
+.tiles { grid-template-columns: repeat(4, 1fr); margin-bottom: 18px; }
+.tile .k { font-size: 13px; color: var(--muted); font-weight: 500; }
+.tile .v { font: 600 28px "JetBrains Mono"; letter-spacing: -0.02em; margin: 8px 0 6px; }
+.tile .d { font-size: 12px; color: var(--muted); }
+.tile .d b { color: var(--green-ink); font-weight: 600; }
+
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); font-weight: 500; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; }
+.late { background: var(--raspberry); color: #fff; }
+
+/* Lists */
+.list { display: flex; flex-direction: column; }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.row + .row { box-shadow: 0 -1px 0 #EDF1F2; }
+.chk { width: 18px; height: 18px; border-radius: 5px; background: #fff; box-shadow: inset 0 0 0 1.5px #B7C6CB; flex: none; }
+.row .t { flex: 1; min-width: 0; }
+.row .t div { font-weight: 500; }
+.row .t span { font-size: 12px; color: var(--muted); }
+.row .when { font: 500 12px "JetBrains Mono"; color: var(--muted); white-space: nowrap; }
+.row .when.over { color: var(--raspberry-ink); }
+.ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; flex: none; }

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable - Dashboard (mockup 2, Focus)</title>
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/charts.js"></script>
+<script src="side.js"></script>
+<style>
+  .hero { background: var(--midnight); color: var(--mist); border-radius: 16px; padding: 24px 26px; display: grid; grid-template-columns: 300px 1fr; gap: 30px; margin-bottom: 14px; }
+  .hero .big .k { font-size: 13px; font-weight: 500; }
+  .hero .big .v { font: 600 44px "JetBrains Mono"; color: #fff; letter-spacing: -0.03em; margin: 6px 0 4px; }
+  .hero .big .d { font-size: 13px; }
+  .hero .big .d b { color: var(--green); }
+  .hero .minis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+  .hero .mini { background: rgba(205, 216, 219, 0.08); border-radius: 12px; padding: 13px 14px; }
+  .hero .mini .k { font-size: 12px; }
+  .hero .mini .v { font: 600 19px "JetBrains Mono"; color: #fff; margin-top: 5px; }
+  .hero h2 { font-size: 15px; font-weight: 600; color: #fff; display: flex; justify-content: space-between; margin-bottom: 8px; }
+  .hero h2 small { font-weight: 500; font-size: 12px; color: var(--mist); }
+  .r2 { grid-template-columns: 1.25fr 1fr; margin-bottom: 14px; }
+  .r3 { grid-template-columns: 1fr 1fr 1fr; }
+  .seg { display: flex; height: 44px; border-radius: 10px; overflow: hidden; gap: 3px; margin: 6px 0 18px; }
+  .seg div { display: flex; align-items: center; padding-left: 12px; font: 600 13px "JetBrains Mono"; }
+  .stagerows { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stagerows .s { background: var(--page); border-radius: 12px; padding: 12px 13px; }
+  .stagerows .s .n { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; }
+  .stagerows .s .n i { width: 9px; height: 9px; border-radius: 50%; }
+  .stagerows .s .v { font: 600 16px "JetBrains Mono"; margin-top: 8px; }
+  .stagerows .s .e { font: 500 12px "JetBrains Mono"; color: var(--muted); margin-top: 2px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; align-items: end; height: 220px; }
+  .steps .c { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; height: 100%; text-align: center; }
+  .steps .bar { border-radius: 10px 10px 4px 4px; display: flex; align-items: flex-start; justify-content: center; padding-top: 10px; font: 600 12px "JetBrains Mono"; }
+  .steps .lab { font-size: 12px; font-weight: 600; margin-top: 8px; }
+  .steps .pct { font-size: 11px; color: var(--muted); }
+  .tabs { display: flex; gap: 6px; background: var(--page); border-radius: 999px; padding: 4px; }
+  .tabs span { padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .tabs span.on { background: #fff; color: var(--midnight); box-shadow: var(--soft); }
+  .tabs span.on b { color: var(--raspberry-ink); }
+  .fu { display: flex; gap: 12px; align-items: center; padding: 11px 12px; border-radius: 12px; }
+  .fu:nth-child(odd) { background: #FBFCFC; }
+  .fu .chk { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #B7C6CB; flex: none; }
+  .fu .t { flex: 1; }
+  .fu .t div { font-weight: 500; }
+  .fu .t span { font-size: 12px; color: var(--muted); }
+  .fu .due { font: 600 12px "JetBrains Mono"; color: var(--raspberry-ink); background: #FDE8ED; border-radius: 999px; padding: 3px 9px; }
+  .tl { position: relative; padding-left: 22px; }
+  .tl::before { content: ""; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: #E3EAEC; border-radius: 2px; }
+  .ev { position: relative; padding: 0 0 15px; }
+  .ev::before { content: ""; position: absolute; left: -21px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #fff; }
+  .ev div { font-weight: 500; }
+  .ev span { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<aside class="side" id="side"></aside>
+<main>
+  <div class="head">
+    <div><h1>Good morning</h1><div class="sub">Wednesday 9 December 2026 · here's how sales are going</div></div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+  </div>
+
+  <section class="hero">
+    <div class="big">
+      <div class="k">Revenue won, last 12 months</div>
+      <div class="v" id="won"></div>
+      <div class="d"><b>8 deals won</b> · 67% win rate</div>
+      <div class="minis" id="minis"></div>
+    </div>
+    <div>
+      <h2>Revenue won by month <small>Jan to Dec 2026</small></h2>
+      <div id="line"></div>
+    </div>
+  </section>
+
+  <div class="grid r2">
+    <section class="panel">
+      <h2>Open pipeline <small id="pipeTotal"></small></h2>
+      <div class="seg" id="seg"></div>
+      <div class="stagerows" id="stagerows"></div>
+    </section>
+    <section class="panel">
+      <h2>Sales funnel <small>Value reaching each stage</small></h2>
+      <div class="steps" id="steps"></div>
+    </section>
+  </div>
+
+  <div class="grid r3">
+    <section class="panel">
+      <h2>Deals won and lost <span class="legend"><span><i style="background:var(--green)"></i>Won</span><span><i style="background:var(--raspberry)"></i>Lost</span></span></h2>
+      <div id="bars"></div>
+    </section>
+    <section class="panel">
+      <h2>Follow-ups <span class="tabs"><span class="on">Overdue <b>4</b></span><span>Upcoming 4</span></span></h2>
+      <div id="fu"></div>
+    </section>
+    <section class="panel">
+      <h2>Recent activity <small>View all</small></h2>
+      <div class="tl" id="recent"></div>
+    </section>
+  </div>
+</main>
+<script>
+  renderSide("dashboard");
+  document.getElementById("search").innerHTML = icon("search", 16) + "Search anything";
+  document.getElementById("add").innerHTML = icon("plus", 16) + "Add deal";
+  document.getElementById("won").textContent = money(WON_TOTAL);
+  document.getElementById("minis").innerHTML = [
+    ["Open pipeline", money(OPEN_VALUE)], ["Expected revenue", money(EXPECTED)],
+    ["Open deals", "18"], ["Late deals", '<span style="color:#F78FA8">3</span>'],
+  ].map(([k, v]) => `<div class="mini"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  lineChart(document.getElementById("line"), { values: WON_REVENUE, labels: MONTHS, color: "#06D6A0", height: 232, grid: "rgba(205,216,219,0.12)", label: "#9DB3BA", dotFill: "#073B4C", fillOpacity: 0.12, tip: 9, tipBg: "#0B4D62" });
+
+  const open = STAGES.filter((s) => s.open);
+  document.getElementById("pipeTotal").innerHTML = `<span class="mono" style="color:var(--midnight);font-weight:600">${money(OPEN_VALUE)}</span> in 18 deals`;
+  document.getElementById("seg").innerHTML = open.map((s) => {
+    const v = sum(dealsIn(s.key), (d) => d.value);
+    return `<div style="flex:${v};background:${s.fill};color:${s.ink}">${moneyShort(v)}</div>`;
+  }).join("");
+  document.getElementById("stagerows").innerHTML = open.map((s) => {
+    const v = sum(dealsIn(s.key), (d) => d.value);
+    return `<div class="s"><div class="n"><i style="background:${s.fill}"></i>${s.name} <span class="mono" style="color:var(--muted);font-weight:500">${dealsIn(s.key).length}</span></div><div class="v">${money(v)}</div><div class="e">exp. ${money((v * s.prob) / 100)}</div></div>`;
+  }).join("");
+
+  document.getElementById("steps").innerHTML = FUNNEL.map((f, i) => {
+    const s = stageOf(f.stage);
+    const pct = i ? Math.round((f.value / FUNNEL[i - 1].value) * 100) + "% moved on" : "30 deals";
+    return `<div class="c"><div class="bar" style="height:${(f.value / FUNNEL[0].value) * 82}%;background:${s.fill};color:${s.ink}">${moneyShort(f.value)}</div><div class="lab">${s.name}</div><div class="pct">${pct}</div></div>`;
+  }).join("");
+
+  barChart(document.getElementById("bars"), { labels: MONTHS.map((m) => m[0]), height: 250, series: [{ values: WON_COUNT, color: "#06D6A0" }, { values: LOST_COUNT, color: "#EF476F" }] });
+
+  document.getElementById("fu").innerHTML = FOLLOW_UPS.overdue.map((f) => `<div class="fu"><div class="chk"></div><div class="t"><div>${f.text}</div><span>${f.on}</span></div><span class="due">${f.due}</span></div>`).join("");
+
+  const dot = { stage: "#06D6A0", call: "#118AB2", email: "#FFC145", note: "#F78C6B" };
+  document.getElementById("recent").innerHTML = RECENT.slice(0, 5).map((r) => `<div class="ev" style="--dot:${dot[r.type]}"><div>${r.text}</div><span>${r.on} · ${r.when}</span></div>`).join("");
+</script>
+</body>
+</html>

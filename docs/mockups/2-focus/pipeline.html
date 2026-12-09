@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable - Pipeline (mockup 2, Focus)</title>
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="side.js"></script>
+<style>
+  .sum { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 12px; margin-bottom: 16px; align-items: stretch; }
+  .sum .box { background: var(--midnight); color: var(--mist); border-radius: 14px; padding: 12px 18px; min-width: 190px; }
+  .sum .box .k { font-size: 12px; }
+  .sum .box .v { font: 600 22px "JetBrains Mono"; color: #fff; margin-top: 3px; }
+  .sum .stack { display: flex; height: 100%; border-radius: 14px; overflow: hidden; gap: 3px; }
+  .sum .stack div { display: flex; flex-direction: column; justify-content: center; padding: 0 12px; font-size: 11px; font-weight: 600; }
+  .sum .stack div b { font: 600 13px "JetBrains Mono"; }
+  .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) repeat(2, minmax(0, 0.78fr)); gap: 12px; align-items: start; }
+  .colhead { background: #fff; border-radius: 14px; box-shadow: var(--soft); padding: 13px 14px; margin-bottom: 10px; }
+  .colhead .top { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .colhead .top i { width: 10px; height: 10px; border-radius: 50%; }
+  .colhead .top .count { margin-left: auto; font: 600 12px "JetBrains Mono"; background: var(--page); border-radius: 999px; padding: 2px 8px; }
+  .colhead .nums { display: flex; justify-content: space-between; margin-top: 10px; font: 600 15px "JetBrains Mono"; }
+  .colhead .nums span { font: 500 12px "JetBrains Mono"; color: var(--muted); align-self: flex-end; }
+  .colhead .add { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--page); color: var(--midnight); }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 13px 13px; box-shadow: 0 1px 2px rgba(7,59,76,0.05); }
+  .card .r1 { display: flex; justify-content: space-between; gap: 8px; }
+  .card .n { font-weight: 600; line-height: 1.3; }
+  .card .val { font: 600 13px "JetBrains Mono"; white-space: nowrap; }
+  .card .o { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .card .prob { height: 6px; background: var(--page); border-radius: 999px; margin: 11px 0 8px; overflow: hidden; }
+  .card .prob div { height: 100%; border-radius: 999px; }
+  .card .r3 { display: flex; justify-content: space-between; font: 500 11px "JetBrains Mono"; color: var(--muted); }
+  .card.isLate { background: #FFF5F7; }
+  .card.isLate .r3 .d { color: var(--raspberry-ink); font-weight: 600; }
+  .mini { background: #fff; border-radius: 10px; padding: 9px 12px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .mini b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini span { font: 500 12px "JetBrains Mono"; color: var(--muted); }
+  .drop { height: 88px; border-radius: 12px; background: rgba(6,214,160,0.16); box-shadow: inset 0 0 0 2px rgba(6,214,160,0.7); }
+  .lift { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 16px 30px rgba(7,59,76,0.2); }
+</style>
+</head>
+<body>
+<aside class="side" id="side"></aside>
+<main>
+  <div class="head">
+    <div><h1>Pipeline</h1><div class="sub">30 deals · drag a card to change its stage or its place</div></div>
+    <div style="display:flex;gap:10px;align-items:center"><div class="search" id="search"></div><button class="btn" id="add"></button></div>
+  </div>
+
+  <div class="sum">
+    <div class="box"><div class="k">Open value</div><div class="v" id="ov"></div></div>
+    <div class="box"><div class="k">Expected revenue</div><div class="v" id="ex"></div></div>
+    <div class="box"><div class="k">Late deals</div><div class="v" style="color:#F78FA8">3</div></div>
+    <div class="stack" id="stack"></div>
+  </div>
+
+  <div class="board" id="board"></div>
+</main>
+<script>
+  renderSide("pipeline");
+  document.getElementById("search").innerHTML = icon("search", 16) + "Search deals";
+  document.getElementById("add").innerHTML = icon("plus", 16) + "Add deal";
+  document.getElementById("ov").textContent = money(OPEN_VALUE);
+  document.getElementById("ex").textContent = money(EXPECTED);
+  document.getElementById("stack").innerHTML = STAGES.filter((s) => s.open).map((s) => {
+    const v = sum(dealsIn(s.key), (d) => d.value);
+    return `<div style="flex:${v};background:${s.fill};color:${s.ink}">${s.name}<b>${moneyShort(v)}</b></div>`;
+  }).join("");
+
+  const card = (d, s, extra = "") => `<div class="card ${d.late ? "isLate" : ""} ${extra}">
+    <div class="r1"><div class="n">${d.name}</div><div class="val">${moneyShort(d.value)}</div></div>
+    <div class="o">${d.org} · ${d.contact}</div>
+    <div class="prob"><div style="width:${s.prob}%;background:${s.fill}"></div></div>
+    <div class="r3"><span class="d">${d.late ? "Late · " : ""}${shortDate(d.close)}</span><span>${s.prob}%</span></div></div>`;
+
+  const col = (s) => {
+    const ds = dealsIn(s.key), v = sum(ds, (d) => d.value);
+    let cards;
+    if (s.open) {
+      cards = ds.map((d, i) => card(d, s, s.key === "qualified" && i === 0 ? "lift" : ""));
+      if (s.key === "negotiation") cards.splice(2, 0, '<div class="drop"></div>');
+    } else {
+      cards = ds.map((d) => `<div class="mini"><b>${d.name}</b><span>${moneyShort(d.value)}</span></div>`);
+    }
+    return `<div><div class="colhead"><div class="top"><i style="background:${s.fill}"></i>${s.name}<span class="count">${ds.length}</span>${s.open ? `<span class="add">${icon("plus", 14)}</span>` : ""}</div>
+      <div class="nums">${money(v)}${s.open ? `<span>exp. ${moneyShort((v * s.prob) / 100)}</span>` : ""}</div></div>
+      <div class="cards">${cards.join("")}</div></div>`;
+  };
+  document.getElementById("board").innerHTML = STAGES.map(col).join("");
+</script>
+</body>
+</html>

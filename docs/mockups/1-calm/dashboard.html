@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable - Dashboard (mockup 1, Calm)</title>
+<link rel="stylesheet" href="style.css">
+<script src="../shared/data.js"></script>
+<script src="../shared/charts.js"></script>
+<style>
+  .r2 { grid-template-columns: 1.6fr 1fr; margin-bottom: 18px; }
+  .r3 { grid-template-columns: 1fr 1fr; margin-bottom: 18px; }
+  .r4 { grid-template-columns: 1fr 1fr; }
+  .stagebar { display: grid; grid-template-columns: 96px 1fr 132px; align-items: center; gap: 14px; padding: 9px 0; }
+  .stagebar .name { font-weight: 500; }
+  .track { height: 26px; background: #F0F4F5; border-radius: 8px; position: relative; overflow: hidden; }
+  .track .val { position: absolute; inset: 0 auto 0 0; border-radius: 8px; opacity: 0.35; }
+  .track .exp { position: absolute; inset: 0 auto 0 0; border-radius: 8px; }
+  .stagebar .num { text-align: right; font: 500 13px "JetBrains Mono"; }
+  .stagebar .num span { display: block; font-size: 11px; color: var(--muted); }
+  .funnel { display: flex; flex-direction: column; gap: 8px; align-items: center; padding-top: 4px; }
+  .fstep { height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; font-weight: 600; font-size: 13px; }
+  .fstep .mono { font-weight: 600; }
+  .conv { font-size: 11px; color: var(--muted); font-weight: 500; height: 12px; line-height: 12px; }
+</style>
+</head>
+<body>
+<aside class="side" id="side"></aside>
+<main>
+  <div class="head">
+    <div>
+      <h1>Dashboard</h1>
+      <div class="sub">Wednesday 9 December 2026</div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn ghost">${'Log activity'}</button>
+      <button class="btn" id="add"></button>
+    </div>
+  </div>
+
+  <div class="grid tiles" id="tiles"></div>
+
+  <div class="grid r2">
+    <section class="panel">
+      <h2>Revenue won by month <small>Last 12 months</small></h2>
+      <div id="line"></div>
+    </section>
+    <section class="panel">
+      <h2>Deals won and lost <span class="legend"><span><i style="background:var(--green)"></i>Won</span><span><i style="background:var(--raspberry)"></i>Lost</span></span></h2>
+      <div id="bars"></div>
+    </section>
+  </div>
+
+  <div class="grid r3">
+    <section class="panel">
+      <h2>Open pipeline by stage <span class="legend"><span><i style="background:#9AA9AE"></i>Expected revenue</span><span><i style="background:#D7E0E3"></i>Value</span></span></h2>
+      <div id="stages"></div>
+    </section>
+    <section class="panel">
+      <h2>Sales funnel <small>Value reaching each stage, last 12 months</small></h2>
+      <div class="funnel" id="funnel"></div>
+    </section>
+  </div>
+
+  <div class="grid r4">
+    <section class="panel">
+      <h2>Follow-ups <small><span style="color:var(--raspberry-ink)">4 overdue</span> · 4 upcoming</small></h2>
+      <div class="list" id="fu"></div>
+    </section>
+    <section class="panel">
+      <h2>Recent activity <small>Latest 6</small></h2>
+      <div class="list" id="recent"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const sideHtml = (active) => `
+    <div class="brand"><img src="../../../assets/accountable.jpg" alt=""><b>Accountable</b></div>
+    <nav class="nav">${NAV.map(([k, n]) => `<a class="${k === active ? "on" : ""}">${icon(k)}${n}</a>`).join("")}</nav>
+    <div class="foot">Local data · last saved just now</div>`;
+  document.getElementById("side").innerHTML = sideHtml("dashboard");
+  document.querySelector(".btn.ghost").innerHTML = icon("note", 16) + "Log activity";
+  document.getElementById("add").innerHTML = icon("plus", 16) + "Add deal";
+
+  const tiles = [
+    ["Open pipeline", money(OPEN_VALUE), "18 open deals, <b style='color:var(--raspberry-ink)'>3 late</b>"],
+    ["Expected revenue", money(EXPECTED), "Value times probability of close"],
+    ["Revenue won", money(WON_TOTAL), "<b>+" + money(54000) + "</b> this month"],
+    ["Deals won", WON_DEALS, "Win rate <b>67%</b> of closed deals"],
+  ];
+  document.getElementById("tiles").innerHTML = tiles.map(([k, v, d]) => `<div class="panel tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+
+  lineChart(document.getElementById("line"), { values: WON_REVENUE, labels: MONTHS, color: "#06D6A0", height: 250, tip: 9 });
+  barChart(document.getElementById("bars"), { labels: MONTHS, height: 250, series: [{ values: WON_COUNT, color: "#06D6A0" }, { values: LOST_COUNT, color: "#EF476F" }] });
+
+  const open = STAGES.filter((s) => s.open);
+  const maxV = Math.max(...open.map((s) => sum(dealsIn(s.key), (d) => d.value)));
+  document.getElementById("stages").innerHTML = open.map((s) => {
+    const v = sum(dealsIn(s.key), (d) => d.value), e = (v * s.prob) / 100;
+    return `<div class="stagebar"><div class="name">${s.name} <span class="mono" style="color:var(--muted);font-size:12px">${dealsIn(s.key).length}</span></div>
+      <div class="track"><div class="val" style="width:${(v / maxV) * 100}%;background:${s.fill}"></div><div class="exp" style="width:${(e / maxV) * 100}%;background:${s.fill}"></div></div>
+      <div class="num">${money(e)}<span>of ${money(v)}</span></div></div>`;
+  }).join("");
+
+  document.getElementById("funnel").innerHTML = FUNNEL.map((f, i) => {
+    const s = stageOf(f.stage);
+    const conv = i ? `<div class="conv">${Math.round((f.value / FUNNEL[i - 1].value) * 100)}% of value moved on</div>` : "";
+    return `${conv}<div class="fstep" style="width:${40 + 60 * (f.value / FUNNEL[0].value)}%;background:${s.fill};color:${s.ink}"><span>${s.name} · ${f.deals}</span><span class="mono">${moneyShort(f.value)}</span></div>`;
+  }).join("");
+
+  const fu = [...FOLLOW_UPS.overdue.map((x) => ({ ...x, over: true })), ...FOLLOW_UPS.upcoming.slice(0, 3)];
+  document.getElementById("fu").innerHTML = fu.map((f) => `<div class="row"><div class="chk"></div><div class="t"><div>${f.text}</div><span>${f.on}</span></div><div class="when ${f.over ? "over" : ""}">${f.over ? "Overdue · " : ""}${f.due}</div></div>`).join("");
+
+  const tone = { stage: ["#E6F7F1", "#057A5C"], call: ["#E3F1F6", "#0E7A9E"], email: ["#FFF4DC", "#8A5A00"], note: ["#FDEAE3", "#B4492A"] };
+  document.getElementById("recent").innerHTML = RECENT.map((r) => `<div class="row"><div class="ico" style="background:${tone[r.type][0]};color:${tone[r.type][1]}">${icon(r.type, 16)}</div><div class="t"><div>${r.text}</div><span>${r.on}</span></div><div class="when">${r.when}</div></div>`).join("");
+</script>
+</body>
+</html>

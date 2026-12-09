@@ -42,7 +42,7 @@ Required fields, checked before a record is saved, with a clear message next to 
 
 ### Sample data
 
-Accountable comes with realistic sample data, so every screen looks alive the first time it starts: about 15 organizations, 40 contacts, 30 deals and 80 activities, spread over the past 12 months. That means organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with realistic sample data, so every screen looks alive the first time it starts: about 15 organizations, 40 contacts, 43 deals (25 of them won or lost) and 80 activities, spread over the past 12 months. That means organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
 
 ### Look and feel
 

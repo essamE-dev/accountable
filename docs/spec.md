@@ -166,9 +166,11 @@ Searching and sorting happen in the browser. With a few hundred rows at most, th
 
 ## 5. Screens
 
+The chosen design is mockup 1, "Calm": `docs/mockups/1-calm/` (HTML and screenshots of the dashboard and pipeline). Build the real screens to look like it. Mockups 2 and 3 were not chosen and are kept only for reference.
+
 ### Layout
 
-- A left sidebar, 240px wide, on a Midnight `#073B4C` panel: the Accountable logo (from `assets/accountable.jpg`) at the top, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon (Lucide). The current page is shown with a Sea Green filled pill with Midnight text, not a side stripe.
+- A left sidebar, 240px wide, on a Midnight `#073B4C` panel: the Accountable name with a small rounded crop of the illustration in `assets/accountable.jpg` at the top, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon (Lucide). The current page is shown with a Sea Green filled pill with Midnight text, not a side stripe.
 - The main area has the page background `#F0F4F5`, a page title in Instrument Sans, and the page's main action button on the right of the title ("Add organization", "Add deal").
 - Content sits in white panels with 12px rounded corners and no outline. Panels are separated from the page by colour and a very soft shadow, never by a one-edge border or a rule across the top of the page.
 
@@ -209,8 +211,9 @@ Built with dnd-kit.
 
 - Six columns, New to Lost, side by side, scrolling sideways if the screen is narrow. Won and Lost are slightly narrower and set apart by a gap, as they're closed deals.
 - Each column header has the stage name on its stage colour, the number of deals, the total value and the expected revenue.
-- Above the board, a summary panel: open deals, total open value and total expected revenue (open stages only).
-- A card shows the deal name, organization, value, close date and probability, with the Late badge if late. Clicking a card opens the deal.
+- Above the board, a summary panel: open deals, total open value, total expected revenue (open stages only), the number of late deals, and a search box that narrows the cards shown.
+- A card shows the deal name, organization, value and probability, then the close date on its own line with the Late badge if late. Clicking a card opens the deal.
+- Columns are a light grey-blue (`#E5ECEE`) with white cards. The card being dragged tilts slightly and lifts with a shadow, and the place it will land shows as a Sea Green tinted space.
 - Drag a card to any place in any column. A placeholder shows where it will land.
 - An "Add deal" button at the top of each column opens the deal form with that stage already picked.
 - Keyboard: a card can be picked up with Space and moved with the arrow keys (dnd-kit supports this).
@@ -219,16 +222,20 @@ Built with dnd-kit.
 
 All figures come from `GET /api/dashboard`. Charts are built with Recharts.
 
-Top row, four figure tiles: Open pipeline value, Expected revenue, Revenue won in the last 12 months, Deals won in the last 12 months. Numbers in JetBrains Mono.
+The page title has the date under it in Instrument Serif, with "Log activity" and "Add deal" buttons on the right.
+
+Top row, four figure tiles: Open pipeline value (with open and late deal counts), Expected revenue, Revenue won in the last 12 months (with this month's amount), Deals won in the last 12 months (with the win rate: won out of won plus lost). Numbers in JetBrains Mono.
+
+Then three rows of two panels: the revenue line chart (wider) beside the won and lost bar chart; pipeline by stage beside the funnel; follow-ups beside recent activity.
 
 Then:
 
 - **Revenue won by month**: a line chart (Sea Green line, with a light fill under it) for the last 12 months, ending this month.
-- **Deals won and lost by month**: a bar chart, side by side bars, Sea Green for won and Raspberry for lost, same 12 months.
-- **Pipeline by stage**: a horizontal bar for each open stage in its stage colour, showing value and expected revenue.
+- **Deals won and lost by month**: a bar chart, one bar per month with won and lost stacked, Sea Green for won and Raspberry for lost, same 12 months.
+- **Pipeline by stage**: a horizontal bar for each open stage in its stage colour. The pale part is the stage's value and the solid part its expected revenue, with both figures on the right.
 - **Sales funnel**: the value reaching each stage, New to Won, as narrowing bars, with the share of value that made it to the next stage.
-- **Follow-ups**: two lists, Overdue (in Raspberry) and Upcoming (next 14 days), each with a Done checkbox and a link to the contact or deal.
-- **Recent activity**: the latest 10 activities, including stage changes, with links.
+- **Follow-ups**: one list, overdue first (dated in Raspberry, "Overdue · 2 Dec") then upcoming in the next 14 days, each with a Done checkbox and a link to the contact or deal. The panel title shows how many of each.
+- **Recent activity**: the latest 10 activities, including stage changes, each with a tinted icon for its type and a link.
 
 Each chart has a plain title, a tooltip with exact figures in US dollars, and a short empty state if there's no data.
 
@@ -278,7 +285,7 @@ Made by `backend/app/seed.py`. All dates are relative to the day it runs. It's r
 
 - 15 organizations across at least six industries (software, manufacturing, healthcare, retail, logistics, professional services), with realistic made-up names and websites.
 - 40 contacts: about 15 leads, 10 qualified, 15 customers, each at one of the organizations.
-- 30 deals: about 3 to 5 at each open stage, 8 Won with close dates spread over the past 12 months, 4 Lost, and at least 3 late. Values from $2,000 to $120,000.
+- 43 deals: 18 open (3 to 5 at each open stage, at least 3 of them late) and 25 closed (about 17 Won and 8 Lost), with close dates spread over the past 12 months so every month has at least one. That gives the won and lost chart and the revenue chart real shape. Values from $2,000 to $120,000.
 - 80 activities over the past 12 months, a mix of notes, calls and emails, some on a contact only, some on a deal only, some on both. About 8 with follow-ups due in the next two weeks and 4 overdue.
 - Stage-change entries for every deal that has moved past New, in a believable order, so the funnel and timelines look real.
 
