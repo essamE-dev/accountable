@@ -7,6 +7,27 @@ The frontend gets its data from the backend's JSON API. The backend keeps the da
 
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
+Libraries chosen for the MVP (see `docs/spec.md`):
+
+- Frontend:
+  - React Router for pages
+  - TanStack Query for loading and saving data
+  - TanStack Table for the data tables
+  - dnd-kit for the drag-and-drop pipeline
+  - Recharts for the charts
+  - React Hook Form with Zod for forms and their validation
+  - Lucide for icons
+  - `@fontsource` packages for the brand fonts (Instrument Sans, Instrument Serif, JetBrains Mono), bundled with the app so it needs no internet
+- Backend:
+  - FastAPI with Uvicorn
+  - SQLAlchemy Core for the database
+  - Pydantic for checking requests
+- Root: `concurrently` to run the backend and frontend together
+
+In development the backend runs on port 8000 and Vite on port 5173. Vite forwards `/api` to the backend, so the app is opened at `http://localhost:5173`. The database file is `backend/data/accountable.db`, and the `ACCOUNTABLE_DB` environment variable points it somewhere else, which is how the tests use a database of their own.
+
+Searching and sorting the tables happen in the browser, since there's no paging and only a few hundred rows at most.
+
 For now it runs locally. Later, Supabase will provide sign-in and the database, and the app will be deployed to Render.
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:
