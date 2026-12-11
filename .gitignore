@@ -19,7 +19,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # Playwright
-test-results/
+test-results*/
 playwright-report/
 playwright/.cache/
 blob-report/

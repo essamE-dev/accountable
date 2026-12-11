@@ -38,6 +38,8 @@ function startValues(initial: Deal | undefined, stage: StageKey | undefined): De
 
 export function DealForm({ initial, stage, organizations, contacts, onSubmit, onCancel }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
+  // Typed over by hand since the form opened or the stage last changed (spec BR-1).
+  const [probabilityTyped, setProbabilityTyped] = useState(false);
   const { register, handleSubmit, setError, setValue, watch, formState } = useForm<DealValues>({
     resolver: zodResolver(dealSchema),
     defaultValues: startValues(initial, stage),
@@ -54,8 +56,10 @@ export function DealForm({ initial, stage, organizations, contacts, onSubmit, on
   const stageField = register("stage", {
     onChange: (event) => {
       setValue("probability", String(stageOf(event.target.value).probability), { shouldValidate: true });
+      setProbabilityTyped(false);
     },
   });
+  const probabilityField = register("probability", { onChange: () => setProbabilityTyped(true) });
   const organizationField = register("organization_id", {
     onChange: (event) => {
       const stillThere = contacts.some(
@@ -66,7 +70,7 @@ export function DealForm({ initial, stage, organizations, contacts, onSubmit, on
   });
 
   const save = handleSubmit(async (values) => {
-    setFormError(await submitWithErrors(() => onSubmit(toDealBody(values)), setError, Object.keys(emptyDeal)));
+    setFormError(await submitWithErrors(() => onSubmit(toDealBody(values, probabilityTyped)), setError, Object.keys(emptyDeal)));
   });
 
   return (
@@ -109,7 +113,7 @@ export function DealForm({ initial, stage, organizations, contacts, onSubmit, on
           </select>
         </Field>
         <Field label="Probability" error={errors.probability?.message}>
-          <input type="number" min={0} max={100} step={1} {...register("probability")} />
+          <input type="number" min={0} max={100} step={1} {...probabilityField} />
         </Field>
       </div>
       <div className="form-row">

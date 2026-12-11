@@ -7,7 +7,7 @@ export const MESSAGES = {
   contact_id: "Pick a main contact",
   status: "Pick a status",
   stage: "Pick a stage",
-  value: "Enter a value of $0 or more",
+  value: "Enter a value from $0 to $1,000,000,000",
   probability: "Enter a probability from 0 to 100",
   close_date: "Pick a close date",
   type: "Pick note, call or email",

@@ -56,7 +56,8 @@ describe("ConfirmDeleteDialog", () => {
     const onCancel = vi.fn();
     render(
       <ConfirmDeleteDialog
-        target={{ kind: "organization", name: "Acme Ltd", impact: { contacts: 4, deals: 3 } }}
+        kind="organization"
+        text={deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 4, deals: 3 } })}
         onConfirm={onConfirm}
         onCancel={onCancel}
       />,

@@ -25,12 +25,18 @@ def test_probability_set_by_hand_is_kept_when_stage_stays():
 
 
 def test_probability_set_by_hand_is_replaced_when_stage_changes():
-    # The old hand-set value sent back unchanged is replaced by the new stage's default.
+    # A value sent back without being typed (a round-tripped record) gets the new stage's default.
     assert rules.probability_after_save("proposal", "negotiation", stored=40, submitted=40) == 75
+    assert rules.probability_after_save("proposal", "negotiation", stored=50, submitted=60) == 75
 
 
 def test_probability_typed_over_after_picking_a_new_stage_is_kept():
-    assert rules.probability_after_save("proposal", "negotiation", stored=50, submitted=60) == 60
+    assert rules.probability_after_save("proposal", "negotiation", stored=50, submitted=60, typed=True) == 60
+
+
+def test_typed_probability_equal_to_the_old_one_is_kept_on_a_stage_change():
+    # Review finding 2: Qualified 25% -> Proposal, then typing 25 again, must save 25.
+    assert rules.probability_after_save("qualified", "proposal", stored=25, submitted=25, typed=True) == 25
 
 
 @pytest.mark.parametrize("stage", ["won", "lost"])

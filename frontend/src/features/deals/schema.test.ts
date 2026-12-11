@@ -25,7 +25,7 @@ describe("deal schema", () => {
     });
   });
 
-  it.each(["-1", "abc"])("refuses the value %s", (value) => {
+  it.each(["-1", "abc", "1000000000.01", "1e30"])("refuses the value %s", (value) => {
     expect(schemaErrors(dealSchema, { ...valid, value })).toEqual({ value: MESSAGES.value });
   });
 
@@ -43,6 +43,7 @@ describe("deal schema", () => {
       stage: "proposal",
       value: 12500.5,
       probability: 50,
+      probability_typed: false,
       close_date: "2027-01-31",
     });
   });

@@ -85,7 +85,28 @@ describe("DealForm", () => {
       stage: "new",
       value: 12500,
       probability: 10,
+      probability_typed: false,
       close_date: "2027-01-31",
     });
+  });
+
+  it("keeps a probability typed after a stage change, even when it equals the old one", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const qualified = deal(5, "Renewal", { stage: "qualified", probability: 25 });
+    render(<DealForm initial={qualified} organizations={organizations} contacts={contacts} onSubmit={onSubmit} onCancel={() => {}} />);
+    await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
+    await userEvent.clear(screen.getByLabelText("Probability"));
+    await userEvent.type(screen.getByLabelText("Probability"), "25");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "proposal", probability: 25, probability_typed: true }));
+  });
+
+  it("does not mark the probability as typed when only the stage changes", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const qualified = deal(5, "Renewal", { stage: "qualified", probability: 25 });
+    render(<DealForm initial={qualified} organizations={organizations} contacts={contacts} onSubmit={onSubmit} onCancel={() => {}} />);
+    await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ probability: 50, probability_typed: false }));
   });
 });

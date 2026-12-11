@@ -91,10 +91,12 @@ def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
     return get_deal(conn, new_id)
 
 
-def _apply_stage_change(conn: Connection, old: dict[str, Any], new_stage: str, values: dict[str, Any]) -> None:
+def _apply_stage_change(
+    conn: Connection, old: dict[str, Any], new_stage: str, values: dict[str, Any], typed: bool = False
+) -> None:
     """Probability, close date and stage-change entry for a save that may change the stage."""
     values["probability"] = rules.probability_after_save(
-        old["stage"], new_stage, old["probability"], values.get("probability")
+        old["stage"], new_stage, old["probability"], values.get("probability"), typed
     )
     values["close_date"] = rules.close_date_after_save(
         old["stage"], new_stage, values.get("close_date", old["close_date"]), clock.today()
@@ -115,7 +117,7 @@ def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict[str, Any]:
         "probability": data.probability,
         "close_date": data.close_date,
     }
-    _apply_stage_change(conn, old, data.stage, values)
+    _apply_stage_change(conn, old, data.stage, values, data.probability_typed)
     if data.stage != old["stage"]:
         values["position"] = _top_of(conn, data.stage, exclude_id=deal_id)
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))

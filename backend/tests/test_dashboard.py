@@ -139,3 +139,15 @@ def test_empty_database_gives_zeros_and_no_win_rate(client):
     assert data["tiles"]["win_rate"] is None
     assert len(data["months"]) == 12
     assert data["recent_activity"] == []
+
+
+def test_a_won_deal_dated_in_the_future_is_not_counted_yet(client, make):
+    # Review finding 1: tiles and the monthly chart must agree.
+    org, contact, _ = make.world()
+    deal = make.deal(org["id"], contact["id"], stage="won", value=500, close_date="2026-12-01")
+    client.put(f"/api/deals/{deal['id']}", json={**deal, "close_date": "2027-03-01"})
+    dashboard = client.get("/api/dashboard").json()
+    assert dashboard["tiles"]["revenue_won"] == 0
+    assert dashboard["tiles"]["revenue_won_this_month"] == 0
+    assert dashboard["tiles"]["deals_won"] == 0
+    assert sum(m["won_value"] for m in dashboard["months"]) == 0

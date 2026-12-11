@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from backend.app.core.schema_types import RequiredText
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
+MAX_VALUE = 1_000_000_000  # dollars; keeps cents well inside SQLite's 64-bit integer
 
 
 class DealIn(BaseModel):
@@ -14,8 +15,10 @@ class DealIn(BaseModel):
     organization_id: int
     contact_id: int
     stage: Stage
-    value: Decimal = Field(ge=0)
+    value: Decimal = Field(ge=0, le=MAX_VALUE)
     probability: int | None = Field(default=None, ge=0, le=100)
+    # True when the probability was typed by hand, so a stage change keeps it (spec BR-1).
+    probability_typed: bool = False
     close_date: date
 
     @property

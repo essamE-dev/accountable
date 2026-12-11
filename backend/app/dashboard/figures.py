@@ -42,14 +42,18 @@ def build(conn: Connection) -> dict[str, Any]:
     }
 
 
-def _closed_in_window(all_deals: list[dict[str, Any]], stage: str, window_start: date) -> list[dict[str, Any]]:
-    return [d for d in all_deals if d["stage"] == stage and d["close_date"] >= window_start]
+def _closed_in_window(
+    all_deals: list[dict[str, Any]], stage: str, window_start: date, today: date
+) -> list[dict[str, Any]]:
+    """Won or lost deals closed in the 12 months up to today. A close date edited into
+    the future isn't counted yet, so the tiles agree with the monthly chart."""
+    return [d for d in all_deals if d["stage"] == stage and window_start <= d["close_date"] <= today]
 
 
 def _tiles(all_deals: list[dict[str, Any]], today: date, window_start: date) -> dict[str, Any]:
     open_deals = [d for d in all_deals if d["stage"] in OPEN_STAGES]
-    won = _closed_in_window(all_deals, "won", window_start)
-    lost = _closed_in_window(all_deals, "lost", window_start)
+    won = _closed_in_window(all_deals, "won", window_start, today)
+    lost = _closed_in_window(all_deals, "lost", window_start, today)
     this_month = date(today.year, today.month, 1)
     closed = len(won) + len(lost)
     return {

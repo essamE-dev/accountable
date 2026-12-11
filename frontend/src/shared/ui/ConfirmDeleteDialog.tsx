@@ -59,15 +59,17 @@ export function deleteMessage(target: DeleteTarget): string {
 }
 
 type Props = {
-  target: DeleteTarget;
+  kind: DeleteTarget["kind"];
+  /** What the delete will do, usually deleteMessage(target). */
+  text: string;
   onConfirm: () => void;
   onCancel: () => void;
   busy?: boolean;
   error?: string | null;
 };
 
-export function ConfirmDeleteDialog({ target, onConfirm, onCancel, busy = false, error = null }: Props) {
-  const title = `Delete ${target.kind}`;
+export function ConfirmDeleteDialog({ kind, text, onConfirm, onCancel, busy = false, error = null }: Props) {
+  const title = `Delete ${kind}`;
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -83,7 +85,7 @@ export function ConfirmDeleteDialog({ target, onConfirm, onCancel, busy = false,
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onCancel()}>
       <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-title" aria-describedby="delete-text">
         <h2 id="delete-title">{title}</h2>
-        <p id="delete-text">{deleteMessage(target)}</p>
+        <p id="delete-text">{text}</p>
         {error ? <p className="form-error">{error}</p> : null}
         <div className="dialog-actions">
           <button ref={cancelRef} type="button" className="btn plain" onClick={onCancel}>

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/shared/api/client";
 import { keys } from "@/shared/api/keys";
-import { ConfirmDeleteDialog, type DeleteTarget } from "./ConfirmDeleteDialog";
+import { ConfirmDeleteDialog, type DeleteTarget, deleteMessage } from "./ConfirmDeleteDialog";
 
 export type DeleteRequest = { kind: DeleteTarget["kind"]; id: number; name: string };
 
@@ -42,10 +42,12 @@ export function DeleteFlow({ request, onDone, onCancel }: Props) {
 
   if (needsImpact && !impact.data && !deleting) {
     if (impact.isError) {
+      // Without the counts we can't say what the delete would do, so it can't go ahead.
       return (
         <ConfirmDeleteDialog
-          target={{ kind: "activity", name: request.name }}
-          onConfirm={onCancel}
+          kind={request.kind}
+          text={`Delete ${request.name}?`}
+          onConfirm={() => {}}
           onCancel={onCancel}
           busy
           error={impact.error.message}
@@ -58,7 +60,8 @@ export function DeleteFlow({ request, onDone, onCancel }: Props) {
   const target = { kind: request.kind, name: request.name, impact: impact.data } as DeleteTarget;
   return (
     <ConfirmDeleteDialog
-      target={target}
+      kind={target.kind}
+      text={deleteMessage(target)}
       onConfirm={() => remove.mutate()}
       onCancel={onCancel}
       busy={remove.isPending}

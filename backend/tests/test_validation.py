@@ -8,7 +8,7 @@ MESSAGES = {
     "contact_id": "Pick a main contact",
     "status": "Pick a status",
     "stage": "Pick a stage",
-    "value": "Enter a value of $0 or more",
+    "value": "Enter a value from $0 to $1,000,000,000",
     "probability": "Enter a probability from 0 to 100",
     "close_date": "Pick a close date",
     "type": "Pick note, call or email",
@@ -134,3 +134,19 @@ def test_orphaned_deal_can_be_moved_but_its_edit_needs_an_organization(client, m
     new_org = make.org(name="New home")
     body["organization_id"] = new_org["id"]
     assert client.put(f"/api/deals/{deal['id']}", json=body).status_code == 200
+
+
+def test_a_value_over_the_limit_is_refused_with_a_field_message(client, make):
+    org, contact, _ = make.world()
+    body = {
+        "name": "Huge",
+        "organization_id": org["id"],
+        "contact_id": contact["id"],
+        "stage": "new",
+        "value": 1e30,
+        "close_date": "2027-01-31",
+    }
+    response = client.post("/api/deals", json=body)
+    assert response.status_code == 422
+    assert response.json() == {"errors": {"value": MESSAGES["value"]}}
+    assert client.post("/api/deals", json={**body, "value": 1_000_000_000}).status_code == 201

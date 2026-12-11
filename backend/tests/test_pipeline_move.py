@@ -101,3 +101,11 @@ def test_sixty_drops_in_the_same_gap_keep_their_order(client, make):
         expected.insert(1, f"d{i}")
     assert column(client, "qualified") == expected
     assert bottom["id"] != top["id"]
+
+
+def test_put_keeps_a_typed_probability_when_the_stage_changes(client, make):
+    org, contact, _ = make.world()
+    deal = make.deal(org["id"], contact["id"], stage="qualified")
+    body = {**deal, "stage": "proposal", "probability": 25, "probability_typed": True}
+    updated = client.put(f"/api/deals/{deal['id']}", json=body).json()
+    assert updated["stage"] == "proposal" and updated["probability"] == 25
