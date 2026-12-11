@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan builds what `docs/spec.md` describes, which in turn follows `docs/intent.md`. The look follows mockup 1 in `docs/mockups/1-calm/`. No code has been written yet.
+This plan builds what `docs/spec.md` describes, which in turn follows `docs/changes/mvp/intent.md`. The look follows mockup 1 in `docs/mockups/1-calm/`. No code has been written yet.
 
 Each phase lists the spec IDs it delivers (such as `BR-3`), and section 5 maps every spec ID to its phase and its proof.
 
@@ -16,7 +16,7 @@ Everything is new, apart from the docs and `.gitignore`.
 | `pyproject.toml`, `uv.lock` | The backend's Python project: FastAPI, Uvicorn, SQLAlchemy, Pydantic, pytest, httpx |
 | `.gitignore` | Already ignores `*.db`. Add `backend/data/*` except a `.gitkeep` |
 | `docs/STATUS.md` | How to install and run, and progress after each phase |
-| `docs/plan.md` | This file |
+| `docs/changes/mvp/plan.md` | This file |
 
 ### Backend: `backend/`
 
@@ -364,5 +364,5 @@ Run this from the repo root. It lists any spec ID missing from this table, and p
 
 ```
 grep -oE '\[(C|SCOPE|DM|BR|API|UI|VD|SD|CMD|TS|CRIT)-?[0-9]+\]' docs/spec.md | tr -d '[]' | sort -u > /tmp/spec_ids
-grep -oE '^\| (C|SCOPE|DM|BR|API|UI|VD|SD|CMD|TS|CRIT)-?[0-9]+ ' docs/plan.md | tr -d '| ' | sort -u | comm -23 /tmp/spec_ids -
+grep -oE '^\| (C|SCOPE|DM|BR|API|UI|VD|SD|CMD|TS|CRIT)-?[0-9]+ ' docs/changes/mvp/plan.md | tr -d '| ' | sort -u | comm -23 /tmp/spec_ids -
 ```
