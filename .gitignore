@@ -77,3 +77,9 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Accountable local data
+backend/data/*
+!backend/data/.gitkeep
+e2e/.data/
+e2e/.shot.mjs

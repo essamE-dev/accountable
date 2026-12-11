@@ -1,0 +1,31 @@
+:root {
+  --midnight: #073b4c;
+  --mist: #cdd8db;
+  --page: #f0f4f5;
+  --white: #ffffff;
+  --column: #e5ecee;
+  --column-closed: #eaf0f1;
+  --line: #edf1f2;
+
+  --green: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+
+  /* Darker versions for small text on light backgrounds (spec concern 2) */
+  --green-ink: #057a5c;
+  --marigold-ink: #8a5a00;
+  --coral-ink: #b4492a;
+  --cerulean-ink: #0e7a9e;
+  --raspberry-ink: #c8284f;
+  --mist-ink: #3e6573;
+
+  --muted: rgba(7, 59, 76, 0.65);
+  --soft: 0 1px 2px rgba(7, 59, 76, 0.04), 0 4px 16px rgba(7, 59, 76, 0.05);
+  --lift: 0 12px 28px rgba(7, 59, 76, 0.22);
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
