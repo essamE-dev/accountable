@@ -1,12 +1,12 @@
 import { ArrowRight, Mail, Phone, StickyNote } from "lucide-react";
 import type { ActivityType } from "@/shared/api/types";
 
-// Tinted icon colours from mockup 1.
+// Tinted icon colours from mockup 1, as tokens: [tint, ink].
 const TONES: Record<ActivityType, [string, string]> = {
-  stage_change: ["#E6F7F1", "#057A5C"],
-  call: ["#E3F1F6", "#0E7A9E"],
-  email: ["#FFF4DC", "#8A5A00"],
-  note: ["#FDEAE3", "#B4492A"],
+  stage_change: ["var(--icon-stage-change)", "var(--green-ink)"],
+  call: ["var(--icon-call)", "var(--cerulean-ink)"],
+  email: ["var(--icon-email)", "var(--marigold-ink)"],
+  note: ["var(--icon-note)", "var(--coral-ink)"],
 };
 
 const ICONS = { stage_change: ArrowRight, call: Phone, email: Mail, note: StickyNote };

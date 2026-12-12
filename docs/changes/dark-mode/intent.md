@@ -23,7 +23,8 @@ Answers to the questions raised when reading this intent with `docs/spec.md`:
 
 - **Where the toggle goes:** at the bottom of the sidebar, below the five sections. The sidebar is on every page, so one toggle covers them all, and the page headers stay as they are.
 - **How the choice is remembered:** in the browser (localStorage), with no backend or database change. It is applied before the first paint, so a dark choice never flashes light. Another browser, or cleared site data, starts in light mode.
-- **What dark mode looks like:** Midnight-based. The page and panels are shades of the brand's Midnight `#073B4C`, with Sea Mist text, and the sidebar stays the darkest layer. Brand fills (stage colours, chart bars, Sea Green buttons) stay as they are, and small text gets lighter versions that pass WCAG AA (4.5:1) on the dark panels.
+- **What dark mode looks like:** as the brand sets out. The page is `#04232E` with black panels and cards, Sea Mist text, and Midnight `#073B4C` pipeline columns. The sidebar is Midnight in both modes. Brand fills (stage colours, chart bars, Sea Green buttons) stay as they are, and small text uses lighter versions that pass WCAG AA (4.5:1) on the dark surfaces.
+- **The toggle:** a "Dark mode" switch with a moon icon, which a screen reader announces as "Dark mode, switch, on" or "off". The label stays the same in both modes, so it never reads as the opposite of the current state.
 
 ## Not in this change
 

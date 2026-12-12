@@ -4,9 +4,9 @@ import { Panel } from "@/shared/layout/Panel";
 import { wonLostSeries } from "../charts";
 import { ChartEmpty, ChartTip } from "./ChartTip";
 
-const WON = "#06D6A0";
-const LOST = "#EF476F";
-const AXIS = { fontSize: 11, fill: "rgba(7, 59, 76, 0.6)" };
+const WON = "var(--green)";
+const LOST = "var(--raspberry)";
+const AXIS = { fontSize: 11, fill: "var(--chart-axis)" };
 
 type Point = ReturnType<typeof wonLostSeries>["points"][number];
 
@@ -35,7 +35,7 @@ export function WonLostBars({ months }: { months: DashboardMonth[] }) {
             margin={{ top: 12, right: 4, bottom: 0, left: -20 }}
             barCategoryGap="22%"
           >
-            <CartesianGrid vertical={false} stroke="#EDF1F2" />
+            <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis dataKey="label" interval={0} tickLine={false} axisLine={false} tick={AXIS} />
             <YAxis
               allowDecimals={false}
@@ -44,7 +44,7 @@ export function WonLostBars({ months }: { months: DashboardMonth[] }) {
               tick={{ ...AXIS, fontFamily: "var(--mono)" }}
             />
             <Tooltip
-              cursor={{ fill: "rgba(7, 59, 76, 0.05)" }}
+              cursor={{ fill: "var(--chart-cursor-fill)" }}
               content={({ active, payload }) => {
                 const point = payload?.[0]?.payload as Point | undefined;
                 if (!active || !point) return null;

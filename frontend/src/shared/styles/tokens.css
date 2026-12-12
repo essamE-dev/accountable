@@ -1,31 +1,143 @@
+/* Every colour in the app lives here, named by what it's for (spec VD-4).
+   The light values are the default. */
 :root {
-  --midnight: #073b4c;
-  --mist: #cdd8db;
-  --page: #f0f4f5;
-  --white: #ffffff;
-  --column: #e5ecee;
-  --column-closed: #eaf0f1;
-  --line: #edf1f2;
-
+  /* Brand fills: chart series, stage and status badges, column headers, buttons */
   --green: #06d6a0;
   --marigold: #ffc145;
   --coral: #f78c6b;
   --cerulean: #118ab2;
   --raspberry: #ef476f;
+  --mist: #cdd8db;
+  /* Midnight text on the Sea Green, Marigold, Coral and Sea Mist fills */
+  --on-fill: #073b4c;
+  /* White bold text on the Cerulean and Raspberry fills */
+  --on-bold-fill: #ffffff;
 
-  /* Darker versions for small text on light backgrounds (spec concern 2) */
+  /* Sidebar */
+  --side: #073b4c;
+  --side-text: #cdd8db;
+  --side-title: #ffffff;
+  --side-muted: rgba(205, 216, 219, 0.6);
+  --side-hover: rgba(205, 216, 219, 0.1);
+  /* The dark mode switch's track when off */
+  --side-switch: rgba(205, 216, 219, 0.3);
+
+  /* Text and surfaces */
+  --text: #073b4c;
+  --muted: rgba(7, 59, 76, 0.65);
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  /* Set into a panel: form fields, the search box, chips, plain buttons, bar tracks */
+  --sunken: #f0f4f5;
+  --hover: #f7fafa;
+  --line: #edf1f2;
+  --column: #e5ecee;
+  --column-closed: #eaf0f1;
+  --column-button: rgba(255, 255, 255, 0.55);
+  /* The pressed chip and the picked activity type */
+  --selected: #073b4c;
+  --on-selected: #ffffff;
+  --on-selected-muted: #cdd8db;
+  /* Money and chart tooltips */
+  --tip: #073b4c;
+  --tip-text: #ffffff;
+  --tip-muted: #cdd8db;
+  --backdrop: rgba(7, 59, 76, 0.32);
+
+  /* Brand colours for small text, darker on light backgrounds (spec C2) */
   --green-ink: #057a5c;
   --marigold-ink: #8a5a00;
   --coral-ink: #b4492a;
   --cerulean-ink: #0e7a9e;
   --raspberry-ink: #c8284f;
-  --mist-ink: #3e6573;
+  --link: var(--cerulean-ink);
+  --focus: var(--cerulean-ink);
 
-  --muted: rgba(7, 59, 76, 0.65);
+  /* Tints behind coloured text */
+  --invalid-tint: #fdf0f3;
+  --notice-tint: #fdeaef;
+  --icon-stage-change: #e6f7f1;
+  --icon-call: #e3f1f6;
+  --icon-email: #fff4dc;
+  --icon-note: #fdeae3;
+  /* Where a dragged card will land, and the card being dragged */
+  --drop-tint: rgba(6, 214, 160, 0.12);
+  --drop-space: rgba(6, 214, 160, 0.18);
+  --card-lifted: #ffffff;
+
+  /* Charts */
+  --chart-axis: rgba(7, 59, 76, 0.6);
+  --chart-cursor: rgba(7, 59, 76, 0.2);
+  --chart-cursor-fill: rgba(7, 59, 76, 0.05);
+  --legend-expected: #9aa9ae;
+  --legend-value: #d7e0e3;
+  /* Behind the pipeline-by-stage bars, whose pale part is the stage colour at 40% */
+  --track: #f0f4f5;
+
+  /* Shadows */
   --soft: 0 1px 2px rgba(7, 59, 76, 0.04), 0 4px 16px rgba(7, 59, 76, 0.05);
   --lift: 0 12px 28px rgba(7, 59, 76, 0.22);
+  --card-shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
+  --card-hover-shadow: 0 2px 8px rgba(7, 59, 76, 0.1);
+  --drawer-shadow: -12px 0 32px rgba(7, 59, 76, 0.16);
 
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Dark mode (spec VD-2 and C12): black panels on a deep Midnight page, Sea Mist text.
+   Brand fills, the text on them and the sidebar stay as they are. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --text: #cdd8db;
+  --muted: rgba(205, 216, 219, 0.7);
+  --page: #04232e;
+  --panel: #000000;
+  --sunken: #073b4c;
+  --hover: #04232e;
+  --line: #123a47;
+  --column: #073b4c;
+  --column-closed: #06303e;
+  --column-button: rgba(0, 0, 0, 0.25);
+  --selected: #cdd8db;
+  --on-selected: #073b4c;
+  --on-selected-muted: rgba(7, 59, 76, 0.75);
+  --tip: #073b4c;
+  --tip-text: #cdd8db;
+  --tip-muted: rgba(205, 216, 219, 0.7);
+  --backdrop: rgba(7, 59, 76, 0.6);
+
+  /* Brand colours for small text, lighter where they need it on dark backgrounds (C12) */
+  --green-ink: #06d6a0;
+  --marigold-ink: #ffc145;
+  --coral-ink: #f78c6b;
+  --cerulean-ink: #5bbce0;
+  --raspberry-ink: #f47a95;
+
+  --invalid-tint: #2a0f17;
+  --notice-tint: #2a0f17;
+  --icon-stage-change: #01271d;
+  --icon-call: #04212b;
+  --icon-email: #2e230c;
+  --icon-note: #2c1913;
+  --drop-tint: rgba(6, 214, 160, 0.16);
+  --drop-space: rgba(6, 214, 160, 0.22);
+  /* A shadow doesn't show on black, so the lifted card is a shade lighter than the cards below */
+  --card-lifted: #0b3140;
+
+  --chart-axis: rgba(205, 216, 219, 0.7);
+  --chart-cursor: rgba(205, 216, 219, 0.3);
+  --chart-cursor-fill: rgba(205, 216, 219, 0.08);
+  --legend-value: #3f5f6b;
+  /* Near black, so the pale part reads as a dim stage colour rather than mixing with Midnight */
+  --track: #0e1a1e;
+
+  /* Panels stand apart by colour alone; lifted things cast a deeper shadow */
+  --soft: none;
+  --lift: 0 12px 28px rgba(0, 0, 0, 0.6);
+  --card-shadow: none;
+  --card-hover-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --drawer-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
 }

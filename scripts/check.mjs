@@ -9,6 +9,7 @@ const checks = [
   ["Prettier (frontend)", "npx prettier --check frontend"],
   ["ESLint (frontend)", "npx eslint --max-warnings 0 frontend"],
   ["tsc (frontend)", "npm run typecheck -w frontend"],
+  ["Colours only in tokens.css (frontend)", "node scripts/check-colours.mjs"],
   ["ruff format (backend)", "uv run ruff format --check backend"],
   ["ruff check (backend)", "uv run ruff check backend"],
   ["ty (backend)", "uv run ty check"],

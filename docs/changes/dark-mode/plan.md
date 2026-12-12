@@ -19,7 +19,7 @@ How it works, in short: every colour becomes a named token in `tokens.css`. The 
 - **`src/shared/ui/ActivityIcon.tsx`**: the four tint and ink pairs become tokens.
 - **`src/features/dashboard/charts/RevenueLine.tsx`, `WonLostBars.tsx`, `PipelineByStage.tsx`**: the series colours, axis text, grid lines, cursor, dot fill and legend swatches become `var(--…)` (UI-18). `RevenueLine` already passes `var(--mono)` to Recharts, so SVG attributes taking `var()` is proven in this code.
 - **`src/shared/theme/theme.ts`** (new): the storage key, `readMode()` (light unless `"dark"` is saved; storage errors count as light), `saveMode()`, `applyMode()` (sets or removes `data-theme` on `<html>`), and a `useMode()` hook for the toggle.
-- **`src/shared/theme/ThemeToggle.tsx`** (new): the button from UI-17. Moon and "Dark mode" in light mode, sun and "Light mode" in dark mode, with `aria-pressed`, using Lucide icons that are already installed.
+- **`src/shared/theme/ThemeToggle.tsx`** (new): the switch from UI-17. A moon icon, the fixed label "Dark mode" and a small on/off switch, as a button with `role="switch"` and `aria-checked`, using a Lucide icon that is already installed. (Changed after review from a button whose label swapped to "Light mode" with `aria-pressed`, which a screen reader announced as "Light mode, pressed" while dark mode was on.)
 - **`src/shared/layout/Sidebar.tsx`**: renders `ThemeToggle` at the bottom, above the "Local data, saved on this computer" line.
 - New and changed tests are listed under Proof.
 
@@ -114,8 +114,8 @@ Check each text colour against C12. Then run the light comparison once more.
   - `applyMode()` sets and removes `data-theme` on `<html>`.
   - `index.html`'s inline script uses the same storage key and attribute.
 - **`shared/theme/ThemeToggle.test.tsx`** (new):
-  - In light mode it shows "Dark mode" with `aria-pressed="false"`.
-  - Clicking it, or pressing Enter or Space on it, switches to dark, saves the choice, sets `data-theme` and shows "Light mode" with `aria-pressed="true"`.
+  - In light mode it's a "Dark mode" switch with `aria-checked="false"`.
+  - Clicking it, or pressing Enter or Space on it, switches to dark, saves the choice, sets `data-theme` and turns `aria-checked="true"`.
   - Clicking again switches back.
   - It starts in dark mode when dark is saved.
 - **`shared/styles/tokens.test.ts`** (new): reads `tokens.css` and works out WCAG contrast ratios for every text and background pair in both modes:
@@ -136,8 +136,8 @@ Frontend unit coverage stays at 80% or more.
 ### End-to-end tests (Playwright with Chrome)
 
 - **`e2e/theme.spec.ts`** (new), from fresh sample data with an empty `localStorage`:
-  1. The dashboard opens in light mode: `<html>` has no `data-theme`, the page background is `#F0F4F5`, and the toggle says "Dark mode" with `aria-pressed="false"`.
-  2. Clicking the toggle turns dark with no reload: `data-theme="dark"`, page `#04232E`, panels black, the toggle says "Light mode" with `aria-pressed="true"`.
+  1. The dashboard opens in light mode: `<html>` has no `data-theme`, the page background is `#F0F4F5`, and the "Dark mode" switch is off (`aria-checked="false"`).
+  2. Clicking the toggle turns dark with no reload: `data-theme="dark"`, page `#04232E`, panels black, and the switch is on (`aria-checked="true"`).
   3. After a reload it's still dark, and `<html>` is already dark at `DOMContentLoaded`, before the app runs (no light flash).
   4. Organizations, Contacts, Deals, a record page and the Pipeline each open in dark mode.
   5. On those pages, an open drawer, an open delete dialog and a chart tooltip have dark panels.

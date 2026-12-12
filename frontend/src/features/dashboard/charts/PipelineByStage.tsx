@@ -8,11 +8,11 @@ import { ChartEmpty } from "./ChartTip";
 const Legend = () => (
   <span className="legend">
     <span>
-      <i style={{ background: "#9AA9AE" }} />
+      <i style={{ background: "var(--legend-expected)" }} />
       Expected revenue
     </span>
     <span>
-      <i style={{ background: "#D7E0E3" }} />
+      <i style={{ background: "var(--legend-value)" }} />
       Value
     </span>
   </span>

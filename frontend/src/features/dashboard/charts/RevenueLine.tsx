@@ -13,8 +13,8 @@ import { Panel } from "@/shared/layout/Panel";
 import { revenueSeries } from "../charts";
 import { ChartEmpty, ChartTip } from "./ChartTip";
 
-const GREEN = "#06D6A0";
-const AXIS = { fontSize: 11, fill: "rgba(7, 59, 76, 0.6)", fontFamily: "var(--mono)" };
+const GREEN = "var(--green)";
+const AXIS = { fontSize: 11, fill: "var(--chart-axis)", fontFamily: "var(--mono)" };
 
 type Point = ReturnType<typeof revenueSeries>["points"][number];
 
@@ -26,7 +26,7 @@ export function RevenueLine({ months }: { months: DashboardMonth[] }) {
       <div className="chart-box" aria-hidden={empty}>
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
-            <CartesianGrid vertical={false} stroke="#EDF1F2" />
+            <CartesianGrid vertical={false} stroke="var(--line)" />
             <XAxis
               dataKey="label"
               interval={0}
@@ -42,7 +42,7 @@ export function RevenueLine({ months }: { months: DashboardMonth[] }) {
               width={52}
             />
             <Tooltip
-              cursor={{ stroke: "rgba(7, 59, 76, 0.2)" }}
+              cursor={{ stroke: "var(--chart-cursor)" }}
               content={({ active, payload }) => {
                 const point = payload?.[0]?.payload as Point | undefined;
                 if (!active || !point) return null;
@@ -61,8 +61,8 @@ export function RevenueLine({ months }: { months: DashboardMonth[] }) {
               strokeWidth={2.5}
               fill={GREEN}
               fillOpacity={0.12}
-              dot={{ r: 3.5, stroke: GREEN, strokeWidth: 2, fill: "#fff" }}
-              activeDot={{ r: 5, stroke: GREEN, strokeWidth: 2, fill: "#fff" }}
+              dot={{ r: 3.5, stroke: GREEN, strokeWidth: 2, fill: "var(--panel)" }}
+              activeDot={{ r: 5, stroke: GREEN, strokeWidth: 2, fill: "var(--panel)" }}
               isAnimationActive={false}
             />
           </AreaChart>

@@ -1,6 +1,7 @@
 import { Building2, DollarSign, KanbanSquare, LayoutGrid, Users } from "lucide-react";
 import { NavLink } from "react-router";
 import illustration from "@/shared/assets/accountable.jpg";
+import { ThemeToggle } from "@/shared/theme/ThemeToggle";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", Icon: LayoutGrid, end: true },
@@ -25,7 +26,10 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="foot">Local data, saved on this computer</div>
+      <div className="side-bottom">
+        <ThemeToggle />
+        <div className="foot">Local data, saved on this computer</div>
+      </div>
     </aside>
   );
 }

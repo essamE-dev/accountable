@@ -52,6 +52,7 @@ Checks, all run by `npm run check`:
 
 - Frontend: Prettier (`.prettierrc.json`), ESLint 9 (`eslint.config.mjs`: the recommended JavaScript, typescript-eslint, React Hooks and jsx-a11y rules, and `complexity` at most 15) and `tsc`
 - Backend: `ruff format`, `ruff check` (its default rules plus `C901` at most 15) and `ty`, set up in `pyproject.toml` and installed by uv as dev dependencies
+- Colours: `scripts/check-colours.mjs` fails if a hex colour, `rgb()`, `rgba()`, `hsl()` or `hsla()` appears in `frontend/src` outside `shared/styles/tokens.css` (test files and `src/test/` left out), so dark mode never needs an override scattered through the code. Plain Node, no dependency
 - Secrets: gitleaks (`.gitleaks.toml`) over the files and the git history, allowing the git-ignored `.env`. It is a separate program: install it with `brew install gitleaks` (or from its GitHub releases)
 - Coverage: pytest-cov and Vitest's v8 coverage, each failing under 80%
 
