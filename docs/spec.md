@@ -28,7 +28,7 @@ It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline (se
 
 ### Not built yet
 
-Sign-in, user accounts or several users; a record of who did what; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
+Sign-in, user accounts or several users; a record of who did what; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data; making Accountable available beyond the computer it runs on.
 
 ## Decisions
 
@@ -47,10 +47,16 @@ Choices made where the requirements alone didn't settle the answer. The rest of 
 8. **[C8] What "today" means.** Late deals, overdue follow-ups and the 12-month window use the computer's local date. Close dates and follow-up dates are plain dates with no time, and an activity's "when" is a local date and time.
 9. **[C9] Sample data doesn't go stale.** The seed builds every date relative to the day it runs, so after `npm run seed` the data always covers the last 12 months up to today.
 10. **[C10] "Won this month" uses the close date.** Deals won and revenue won per month are grouped by the close date of Won deals, not by the date of the stage change. That matches what the user sees on the deal. Editing a Won deal's close date moves it to another month.
+11. **[C11] The mode is remembered by the browser.** The light or dark choice is saved in the browser's `localStorage`, not in the database, so there's no backend change. It's applied before the page first draws, so a dark choice never flashes light. Another browser, or cleared site data, starts in light mode. The device's own dark mode setting is ignored: light is the default until the toggle is used.
+12. **[C12] Small text on dark surfaces.** Measured against WCAG AA (4.5:1 for normal text) on the dark page `#04232E`, the black panels and the Midnight `#073B4C` pipeline columns:
+   - Sea Green (6.4:1 or more), Marigold (7.5:1 or more) and Coral (5.1:1 or more) pass as they are, so they're used unchanged for small text in dark mode.
+   - Cerulean `#118AB2` (3.1:1 on Midnight) and Raspberry `#EF476F` (3.3:1 on Midnight) don't pass everywhere. Small text uses lighter versions: Cerulean `#5BBCE0` (5.6:1 or more) and Raspberry `#F47A95` (4.6:1 or more).
+   - Body text is Sea Mist `#CDD8DB` (8.3:1 or more), and muted text is Sea Mist at 70% (4.9:1 or more).
+   Fills, and badges with their own background (Midnight text on a brand fill, white bold text on Raspberry, the darker C2 fills with white text), are the same in both modes, because their contrast doesn't depend on the page behind them.
 
 ## 1. Scope
 
-[SCOPE-1] Everything in this spec, for one user on one computer, in light mode, on laptop and desktop screens (1280px wide and up, still usable at 1024px). Nothing under "Not built yet" is in the product.
+[SCOPE-1] Everything in this spec, for one user on one computer, in light mode and dark mode, on laptop and desktop screens (1280px wide and up, still usable at 1024px). Nothing under "Not built yet" is in the product.
 
 ## 2. Data model
 
@@ -214,8 +220,9 @@ The design is mockup 1, "Calm": `docs/mockups/1-calm/` (HTML and screenshots of 
 ### Layout
 
 - [UI-1] A left sidebar, 240px wide, on a Midnight `#073B4C` panel: the Accountable name with a small rounded crop of the illustration in `assets/accountable.jpg` at the top, then Dashboard, Organizations, Contacts, Deals and Pipeline, each with an icon (Lucide). The current page is shown with a Sea Green filled pill with Midnight text, not a side stripe.
-- [UI-1] The main area has the page background `#F0F4F5`, a page title in Instrument Sans, and the page's main action button on the right of the title ("Add organization", "Add deal").
-- [UI-1] Content sits in white panels with 12px rounded corners and no outline. Panels are separated from the page by colour and a very soft shadow, never by a one-edge border or a rule across the top of the page.
+- [UI-17] At the bottom of the sidebar, below the five sections, a toggle switches between light and dark mode. It shows a moon icon and "Dark mode" in light mode, and a sun icon and "Light mode" in dark mode. It's a button that says whether dark mode is on (`aria-pressed`), works from the keyboard and has a visible focus ring. The whole app changes at once, with no reload, and the choice is remembered (decision C11). Light mode is the default.
+- [UI-1] The main area has the page background (`#F0F4F5` in light mode, `#04232E` in dark mode, see VD-2), a page title in Instrument Sans, and the page's main action button on the right of the title ("Add organization", "Add deal").
+- [UI-1] Content sits in panels (white in light mode, black in dark mode) with 12px rounded corners and no outline. Panels are separated from the page by colour and, in light mode, a very soft shadow, never by a one-edge border or a rule across the top of the page.
 
 ### Tables (Organizations, Contacts, Deals)
 
@@ -256,7 +263,7 @@ Built with dnd-kit.
 - [UI-9] Each column header has the stage name on its stage colour, the number of deals, the total value and the expected revenue.
 - [UI-10] Above the board, a summary panel: open deals, total open value, total expected revenue (open stages only), the number of late deals, and a search box that narrows the cards shown.
 - [UI-9] A card shows the deal name, organization, value and probability, then the close date on its own line with the Late badge if late. Clicking a card opens the deal.
-- [UI-11] Columns are a light grey-blue (`#E5ECEE`) with white cards. The card being dragged tilts slightly and lifts with a shadow, and the place it will land shows as a Sea Green tinted space.
+- [UI-11] Columns are a light grey-blue (`#E5ECEE`) with white cards, or in dark mode Midnight `#073B4C` with black cards. The card being dragged tilts slightly and lifts with a shadow, and the place it will land shows as a Sea Green tinted space.
 - [UI-11] Drag a card to any place in any column, including higher or lower in its own column. A placeholder shows where it will land, and the card stays where it was dropped.
 - [UI-11] An "Add deal" button at the top of each column, Won and Lost included, opens the deal form with that stage already picked.
 - [UI-12] Keyboard: a card can be picked up with Space and moved with the arrow keys (dnd-kit supports this).
@@ -280,6 +287,8 @@ Then three rows of two panels: the revenue line chart (wider) beside the won and
 
 [UI-14] Each chart has a plain title, a tooltip with exact figures in US dollars, and a short empty state if there's no data.
 
+[UI-18] Charts follow the mode: the series keep their brand colours, while axis labels, grid lines, tooltips and empty states take the mode's text, muted text and panel colours. So do dialogs, the drawer, the backdrop behind them, form fields, field messages and error messages.
+
 ### Money, dates and numbers
 
 - [UI-15] Money is always "$12,500" or, in tight spaces like cards and chart axes, "$12.5k". Both carry the dollar sign. [UI-16] Hovering a short figure shows the full one.
@@ -300,24 +309,27 @@ From the brand skill, which takes priority over any general design guidance.
 
 [VD-2] Colours by use:
 
-| Use | Colour |
-|---|---|
-| Text | Midnight `#073B4C` |
-| Muted text | Midnight at 65% |
-| Page background | `#F0F4F5` |
-| Panels and cards | `#FFFFFF` |
-| Primary buttons | Sea Green `#06D6A0` with Midnight text |
-| Links and focus rings | Cerulean `#0E7A9E` |
-| Errors, late, overdue, delete | Raspberry: `#EF476F` fills with white bold text, `#C8284F` for small text |
-| Sidebar | Midnight panel, Sea Mist `#CDD8DB` text |
+| Use | Light mode | Dark mode |
+|---|---|---|
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Muted text | Midnight at 65% | Sea Mist at 70% |
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels and cards | `#FFFFFF` | `#000000` |
+| Pipeline columns | `#E5ECEE` | Midnight `#073B4C` |
+| Primary buttons | Sea Green `#06D6A0` with Midnight text | the same |
+| Links and focus rings | Cerulean `#0E7A9E` | Cerulean `#5BBCE0` |
+| Errors, late, overdue, delete | Raspberry: `#EF476F` fills with white bold text, `#C8284F` for small text | `#EF476F` fills with white bold text, `#F47A95` for small text |
+| Sidebar | Midnight panel, Sea Mist `#CDD8DB` text | the same |
 
 Stage colours (see decision C3): New Sea Mist, Qualified Cerulean, Proposal Marigold, Negotiation Coral, Won Sea Green, Lost Raspberry. Status colours for contacts: Lead Marigold, Qualified Cerulean, Customer Sea Green.
 
-Small text on light backgrounds uses the darker versions in decision C2.
+Small text on light backgrounds uses the darker versions in decision C2, and on dark backgrounds the versions in decision C12.
+
+[VD-4] Every colour is a token in one file (`frontend/src/shared/styles/tokens.css`), with the light values as the default and the dark values in one block that applies when dark mode is on. Components, charts and the stage and activity colours use the tokens, never their own colour values, so there are no dark mode overrides scattered through the code. Light mode looks exactly as it did before dark mode, apart from the toggle.
 
 ### Rules
 
-- [VD-3] No gradients, except the light flat fill under the revenue line chart.
+- [VD-3] No gradients, except the light flat fill under the revenue line chart (in both modes).
 - [VD-3] No one-edge borders on panels or cards, and no line across the top of the page.
 - [VD-3] Rounded panels with no outline.
 - [VD-3] Plain business labels: "Add deal", "Save", "Delete contact". No exclamation marks.
@@ -350,7 +362,7 @@ backend/app/            FastAPI app, grouped by feature
 backend/tests/          pytest
 frontend/src/           React app, grouped by feature
   app/                  start-up, routes, providers
-  shared/               API client, layout, UI parts, DataTable, lib/ (money, dates, stages), styles
+  shared/               API client, layout, UI parts, DataTable, lib/ (money, dates, stages), styles (colour tokens for both modes), theme (the mode toggle)
   features/             organizations, contacts, deals, activities, pipeline, dashboard:
                         each with its pages, form, Zod schema, and API types and hooks
 e2e/                    Playwright tests
@@ -375,8 +387,8 @@ Frontend libraries: React Router (pages), TanStack Query (loading and saving dat
 ## 9. Testing
 
 - [TS-1] **Backend (pytest)**: every rule in section 3, with a fresh temporary database per test. Probability on stage change, Won and Lost close dates, `is_late`, stage-change entries, card positions and renumbering, each delete rule including activities on both a contact and a deal, validation messages, the dashboard figures against hand-counted data, and the seed counts.
-- [TS-1] **Frontend (Vitest)**: money and date formatting, the Zod form rules, the optimistic total update on the board, and the funnel and chart data shaping. Every page is also rendered with a fake API (`frontend/src/test/app.tsx`) to check what it shows and what it sends when adding, editing, deleting, logging activities, ticking follow-ups and moving cards.
-- [TS-1] **End to end (Playwright, installed Chrome)**: starts the backend on its own test database and the frontend, seeds, then walks through each acceptance criterion: land on the dashboard; add, search, sort, edit and delete each record type and see it survive a reload; a refused save with field messages; the delete dialog's wording and result; the contact status filter; drag a card to another column and within a column, reload, and check the stage, probability, place and totals; move a deal to Won; log an activity on a deal naming a contact and see it in both timelines and on the organization's page; mark a follow-up done; and no console errors on any page.
+- [TS-1] **Frontend (Vitest)**: money and date formatting, the Zod form rules, the optimistic total update on the board, and the funnel and chart data shaping. Every page is also rendered with a fake API (`frontend/src/test/app.tsx`) to check what it shows and what it sends when adding, editing, deleting, logging activities, ticking follow-ups and moving cards. The mode toggle is checked to switch the mode, save the choice and start from a saved choice.
+- [TS-1] **End to end (Playwright, installed Chrome)**: starts the backend on its own test database and the frontend, seeds, then walks through each acceptance criterion: land on the dashboard; add, search, sort, edit and delete each record type and see it survive a reload; a refused save with field messages; the delete dialog's wording and result; the contact status filter; drag a card to another column and within a column, reload, and check the stage, probability, place and totals; move a deal to Won; log an activity on a deal naming a contact and see it in both timelines and on the organization's page; mark a follow-up done; switch to dark mode, reload and find it still dark, then switch back; and no console errors on any page, in either mode.
 
 Criterion 8 (a person using it end to end in a real browser and checking each screen by eye) is done by hand, and noted in `docs/STATUS.md`.
 
@@ -394,3 +406,4 @@ What the product must do, and what proves it.
 | [CRIT-6] The dashboard's figures match the data, its monthly charts cover the last 12 months, and they reflect a deal marked won or a new follow-up. | Sections 3, 5; backend and e2e |
 | [CRIT-7] Every screen is sharp, modern and professional, and follows the brand. The dashboard is visually striking, with a line chart, a bar chart and a visual of the pipeline. | Section 6; checked by eye |
 | [CRIT-8] Someone has used it end to end in a real browser, the way a salesperson would: every section and every action above, each screen checked by eye, with no errors in the browser's console. Passing tests is necessary, but it isn't enough. | Section 9, by hand |
+| [CRIT-9] A toggle in the sidebar switches every page between light and dark mode, and the choice is still there after a reload. Light mode is the default and looks as it did before. In dark mode, text meets the same contrast rules as light mode, and charts, dialogs and messages follow the mode. Screenshots of the dashboard and the pipeline in both modes are in `docs/changes/dark-mode/`. | Sections 5, 6; Vitest, e2e and checked by eye |
