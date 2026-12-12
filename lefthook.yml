@@ -1,0 +1,30 @@
+# Git hooks. `npm install` sets them up; `npx lefthook install` does it again by hand.
+# The pre-commit hook stays quick: it formats what is staged, then lints, type-checks
+# and scans for secrets. The tests are left to `npm run check`.
+pre-commit:
+  piped: true # format first, then check the formatted code
+  jobs:
+    - name: format frontend
+      glob: "frontend/**/*"
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: format backend
+      glob: "backend/**/*.py"
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            run: npx eslint --max-warnings 0 frontend
+          - name: tsc
+            run: npm run typecheck -w frontend
+          - name: ruff check
+            run: uv run ruff check backend
+          - name: ty
+            run: uv run ty check
+          - name: gitleaks
+            run: gitleaks git --pre-commit --staged --redact --no-banner

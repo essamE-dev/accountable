@@ -55,4 +55,9 @@ Checks, all run by `npm run check`:
 - Secrets: gitleaks (`.gitleaks.toml`) over the files and the git history, allowing the git-ignored `.env`. It is a separate program: install it with `brew install gitleaks` (or from its GitHub releases)
 - Coverage: pytest-cov and Vitest's v8 coverage, each failing under 80%
 
+Hooks:
+
+- Git: lefthook (`lefthook.yml`, installed by `npm install`). The pre-commit hook formats the staged files (Prettier, `ruff format`) and adds the fixes to the commit, then runs ESLint, `tsc`, `ruff check`, `ty` and gitleaks on the staged changes. It skips the tests to stay quick (about 2 seconds).
+- Coding agent (Claude Code, `.claude/settings.json`, scripts in `.claude/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and any failure goes back to the agent to fix, once per turn. Any change to `.env` or `.env.*` (but not `.env.example`) is refused, through the file tools or a shell command.
+
 typescript-eslint doesn't support TypeScript 7 yet, so the root `package.json` installs TypeScript 6 for ESLint to parse with, while `frontend/` keeps TypeScript 7 for `tsc`. Once typescript-eslint supports 7, drop the root `typescript` dependency.
