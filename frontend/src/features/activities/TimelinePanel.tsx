@@ -21,7 +21,12 @@ export function TimelinePanel({ entries, contactId, dealId, canLog = true }: Pro
       <div className="panel-title">
         <span id="timeline-title">Timeline</span>
         {canLog ? (
-          <Button variant="plain" small icon={<NotebookPen size={15} />} onClick={() => setEditing("new")}>
+          <Button
+            variant="plain"
+            small
+            icon={<NotebookPen size={15} />}
+            onClick={() => setEditing("new")}
+          >
             Log activity
           </Button>
         ) : null}
@@ -29,7 +34,9 @@ export function TimelinePanel({ entries, contactId, dealId, canLog = true }: Pro
       <Timeline
         entries={shown}
         onEdit={(entry) => setEditing(entry)}
-        onDelete={(entry) => setDeleting({ kind: "activity", id: entry.id, name: entry.description })}
+        onDelete={(entry) =>
+          setDeleting({ kind: "activity", id: entry.id, name: entry.description })
+        }
         onFollowUp={(entry, done) => followUps.setDone(entry, done)}
       />
       {followUps.error ? <p className="form-error">{followUps.error.message}</p> : null}
@@ -41,7 +48,13 @@ export function TimelinePanel({ entries, contactId, dealId, canLog = true }: Pro
           onClose={() => setEditing(null)}
         />
       ) : null}
-      {deleting ? <DeleteFlow request={deleting} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} /> : null}
+      {deleting ? (
+        <DeleteFlow
+          request={deleting}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
+      ) : null}
     </section>
   );
 }

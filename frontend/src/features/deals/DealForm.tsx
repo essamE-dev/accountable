@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import type { Contact, Deal, Organization } from "@/shared/api/types";
 import { STAGES, type StageKey, stageOf } from "@/shared/lib/stages";
 import { submitWithErrors } from "@/shared/lib/submit";
@@ -40,22 +40,31 @@ export function DealForm({ initial, stage, organizations, contacts, onSubmit, on
   const [formError, setFormError] = useState<string | null>(null);
   // Typed over by hand since the form opened or the stage last changed (spec BR-1).
   const [probabilityTyped, setProbabilityTyped] = useState(false);
-  const { register, handleSubmit, setError, setValue, watch, formState } = useForm<DealValues>({
-    resolver: zodResolver(dealSchema),
-    defaultValues: startValues(initial, stage),
-  });
+  const { register, handleSubmit, setError, setValue, setFocus, control, formState } =
+    useForm<DealValues>({
+      resolver: zodResolver(dealSchema),
+      defaultValues: startValues(initial, stage),
+    });
   const errors = formState.errors;
-  const organizationId = watch("organization_id");
-  const contactId = watch("contact_id");
+  // Start typing straight away when the drawer opens.
+  useEffect(() => {
+    setFocus("name");
+  }, [setFocus]);
+  const organizationId = useWatch({ control, name: "organization_id" });
+  const contactId = useWatch({ control, name: "contact_id" });
 
   // Only the chosen organization's contacts (spec concern 6), plus the current one if it moved.
   const contactOptions = contacts.filter(
-    (c) => (organizationId !== "" && String(c.organization_id) === organizationId) || String(c.id) === contactId,
+    (c) =>
+      (organizationId !== "" && String(c.organization_id) === organizationId) ||
+      String(c.id) === contactId,
   );
 
   const stageField = register("stage", {
     onChange: (event) => {
-      setValue("probability", String(stageOf(event.target.value).probability), { shouldValidate: true });
+      setValue("probability", String(stageOf(event.target.value).probability), {
+        shouldValidate: true,
+      });
       setProbabilityTyped(false);
     },
   });
@@ -70,13 +79,19 @@ export function DealForm({ initial, stage, organizations, contacts, onSubmit, on
   });
 
   const save = handleSubmit(async (values) => {
-    setFormError(await submitWithErrors(() => onSubmit(toDealBody(values, probabilityTyped)), setError, Object.keys(emptyDeal)));
+    setFormError(
+      await submitWithErrors(
+        () => onSubmit(toDealBody(values, probabilityTyped)),
+        setError,
+        Object.keys(emptyDeal),
+      ),
+    );
   });
 
   return (
     <form className="form" onSubmit={save} noValidate>
       <Field label="Name" error={errors.name?.message}>
-        <input {...register("name")} autoFocus />
+        <input {...register("name")} />
       </Field>
       <Field label="Organization" error={errors.organization_id?.message}>
         <select {...organizationField}>

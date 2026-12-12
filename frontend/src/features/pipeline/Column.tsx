@@ -18,7 +18,10 @@ export const columnId = (stage: string) => `column:${stage}`;
 export function Column({ stage, cards, totals, onAdd }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage.key) });
   return (
-    <section className={stage.open ? "column" : "column closed"} aria-label={`${stage.name} column`}>
+    <section
+      className={stage.open ? "column" : "column closed"}
+      aria-label={`${stage.name} column`}
+    >
       <header className="column-head">
         <div className="column-top">
           <span className="pill" style={{ background: stage.fill, color: stage.ink }}>
@@ -45,7 +48,10 @@ export function Column({ stage, cards, totals, onAdd }: Props) {
         Add deal
       </button>
       <SortableContext items={cards.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className={isOver && !cards.length ? "column-cards over" : "column-cards"}>
+        <div
+          ref={setNodeRef}
+          className={isOver && !cards.length ? "column-cards over" : "column-cards"}
+        >
           {cards.map((deal) => (
             <DealCard key={deal.id} deal={deal} />
           ))}

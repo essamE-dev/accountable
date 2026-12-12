@@ -5,15 +5,15 @@ import { ConfirmDeleteDialog, deleteMessage } from "./ConfirmDeleteDialog";
 
 describe("deleteMessage", () => {
   it("organization: contacts and deals are kept", () => {
-    expect(deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 4, deals: 3 } })).toBe(
-      "Delete Acme Ltd? Its 4 contacts and 3 deals will be kept, with no organization.",
-    );
-    expect(deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 1, deals: 0 } })).toBe(
-      "Delete Acme Ltd? Its 1 contact will be kept, with no organization.",
-    );
-    expect(deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 0, deals: 0 } })).toBe(
-      "Delete Acme Ltd? It has no contacts or deals.",
-    );
+    expect(
+      deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 4, deals: 3 } }),
+    ).toBe("Delete Acme Ltd? Its 4 contacts and 3 deals will be kept, with no organization.");
+    expect(
+      deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 1, deals: 0 } }),
+    ).toBe("Delete Acme Ltd? Its 1 contact will be kept, with no organization.");
+    expect(
+      deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 0, deals: 0 } }),
+    ).toBe("Delete Acme Ltd? It has no contacts or deals.");
   });
 
   it("contact: deals kept, contact-only activities deleted, shared ones kept", () => {
@@ -28,7 +28,11 @@ describe("deleteMessage", () => {
         "3 activities on this contact will be deleted. 1 activity also on a deal will be kept, without the contact.",
     );
     expect(
-      deleteMessage({ kind: "contact", name: "Sam", impact: { deals: 0, activities_deleted: 0, activities_kept: 0 } }),
+      deleteMessage({
+        kind: "contact",
+        name: "Sam",
+        impact: { deals: 0, activities_deleted: 0, activities_kept: 0 },
+      }),
     ).toBe("Delete Sam? Nothing else is linked to this contact.");
   });
 
@@ -46,7 +50,9 @@ describe("deleteMessage", () => {
   });
 
   it("activity", () => {
-    expect(deleteMessage({ kind: "activity", name: "Intro call" })).toBe("Delete this activity? This can't be undone.");
+    expect(deleteMessage({ kind: "activity", name: "Intro call" })).toBe(
+      "Delete this activity? This can't be undone.",
+    );
   });
 });
 
@@ -57,13 +63,19 @@ describe("ConfirmDeleteDialog", () => {
     render(
       <ConfirmDeleteDialog
         kind="organization"
-        text={deleteMessage({ kind: "organization", name: "Acme Ltd", impact: { contacts: 4, deals: 3 } })}
+        text={deleteMessage({
+          kind: "organization",
+          name: "Acme Ltd",
+          impact: { contacts: 4, deals: 3 },
+        })}
         onConfirm={onConfirm}
         onCancel={onCancel}
       />,
     );
     const dialog = screen.getByRole("alertdialog", { name: "Delete organization" });
-    expect(dialog).toHaveTextContent("Its 4 contacts and 3 deals will be kept, with no organization.");
+    expect(dialog).toHaveTextContent(
+      "Its 4 contacts and 3 deals will be kept, with no organization.",
+    );
     await userEvent.click(screen.getByRole("button", { name: "Delete organization" }));
     expect(onConfirm).toHaveBeenCalledOnce();
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));

@@ -24,7 +24,10 @@ def _query():
         count(contacts, contacts.c.organization_id == org_id).label("contact_count"),
         count(deals, deals.c.organization_id == org_id).label("deal_count"),
         count(deals, open_deal).label("open_deal_count"),
-        select(func.coalesce(func.sum(deals.c.value_cents), 0)).where(open_deal).scalar_subquery().label("open_cents"),
+        select(func.coalesce(func.sum(deals.c.value_cents), 0))
+        .where(open_deal)
+        .scalar_subquery()
+        .label("open_cents"),
     )
 
 
@@ -48,20 +51,28 @@ def get_organization(conn: Connection, organization_id: int) -> dict[str, Any]:
 
 def organization_page(conn: Connection, organization_id: int) -> dict[str, Any]:
     org = get_organization(conn, organization_id)
-    org["contacts"] = contacts_service.list_contacts(conn, contacts.c.organization_id == organization_id)
+    org["contacts"] = contacts_service.list_contacts(
+        conn, contacts.c.organization_id == organization_id
+    )
     org["deals"] = deals_service.list_deals(conn, deals.c.organization_id == organization_id)
     org["timeline"] = activities_service.organization_timeline(conn, organization_id)
     return org
 
 
 def create_organization(conn: Connection, values: dict[str, Any]) -> dict[str, Any]:
-    new_id = conn.execute(insert(organizations).values(**values)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(organizations).values(**values).returning(organizations.c.id)
+    ).scalar_one()
     return get_organization(conn, new_id)
 
 
-def update_organization(conn: Connection, organization_id: int, values: dict[str, Any]) -> dict[str, Any]:
+def update_organization(
+    conn: Connection, organization_id: int, values: dict[str, Any]
+) -> dict[str, Any]:
     get_organization(conn, organization_id)
-    conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**values))
+    conn.execute(
+        update(organizations).where(organizations.c.id == organization_id).values(**values)
+    )
     return get_organization(conn, organization_id)
 
 

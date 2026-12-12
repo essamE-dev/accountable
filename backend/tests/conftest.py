@@ -67,7 +67,12 @@ def make(client):
             return response.json()
 
         def activity(self, **fields):
-            body = {"type": "call", "description": "Intro call", "occurred_at": "2026-12-08T14:30:00", **fields}
+            body = {
+                "type": "call",
+                "description": "Intro call",
+                "occurred_at": "2026-12-08T14:30:00",
+                **fields,
+            }
             response = client.post("/api/activities", json=body)
             assert response.status_code == 201, response.text
             return response.json()

@@ -11,7 +11,10 @@ export const activitySchema = z
     deal_id: z.string(),
     follow_up_date: z.string(),
   })
-  .refine((v) => v.contact_id !== "" || v.deal_id !== "", { error: MESSAGES.contact_or_deal, path: ["contact_id"] });
+  .refine((v) => v.contact_id !== "" || v.deal_id !== "", {
+    error: MESSAGES.contact_or_deal,
+    path: ["contact_id"],
+  });
 
 export type ActivityValues = z.infer<typeof activitySchema>;
 

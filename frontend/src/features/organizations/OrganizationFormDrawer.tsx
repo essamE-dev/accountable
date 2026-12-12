@@ -9,7 +9,9 @@ type Props = { initial?: Organization; onClose: () => void };
 export function OrganizationFormDrawer({ initial, onClose }: Props) {
   const organizations = useOrganizationList();
   const save = useSaveOrganization();
-  const industries = [...new Set((organizations.data ?? []).map((o) => o.industry).filter((i): i is string => !!i))].sort();
+  const industries = [
+    ...new Set((organizations.data ?? []).map((o) => o.industry).filter((i): i is string => !!i)),
+  ].sort();
   return (
     <Drawer title={initial ? "Edit organization" : "Add organization"} onClose={onClose}>
       <OrganizationForm

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, createBrowserRouter } from "react-router";
+import { Outlet, type RouteObject, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { Sidebar } from "@/shared/layout/Sidebar";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
@@ -27,7 +27,8 @@ function Layout() {
   );
 }
 
-const router = createBrowserRouter([
+/** The app's pages. Exported so tests can render them in a memory router. */
+export const routes: RouteObject[] = [
   {
     path: "/",
     Component: Layout,
@@ -43,7 +44,9 @@ const router = createBrowserRouter([
       { path: "*", Component: NotFoundPage },
     ],
   },
-]);
+];
+
+const router = createBrowserRouter(routes);
 
 export function App() {
   return (

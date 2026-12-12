@@ -16,7 +16,12 @@ export function revenueSeries(months: DashboardMonth[]) {
 export function wonLostSeries(months: DashboardMonth[]) {
   return {
     empty: !months.some((m) => m.won_count + m.lost_count > 0),
-    points: months.map((m) => ({ label: m.label, title: title(m), won: m.won_count, lost: m.lost_count })),
+    points: months.map((m) => ({
+      label: m.label,
+      title: title(m),
+      won: m.won_count,
+      lost: m.lost_count,
+    })),
   };
 }
 

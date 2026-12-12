@@ -58,13 +58,21 @@ export type TimelineEntry = {
   to_stage: StageKey | null;
 };
 
-export type OrganizationPage = Organization & { contacts: Contact[]; deals: Deal[]; timeline: TimelineEntry[] };
+export type OrganizationPage = Organization & {
+  contacts: Contact[];
+  deals: Deal[];
+  timeline: TimelineEntry[];
+};
 export type ContactPage = Contact & { deals: Deal[]; timeline: TimelineEntry[] };
 export type DealPage = Deal & { timeline: TimelineEntry[] };
 
 export type OrganizationImpact = { contacts: number; deals: number };
 export type ContactImpact = { deals: number; activities_deleted: number; activities_kept: number };
-export type DealImpact = { stage_changes: number; activities_deleted: number; activities_kept: number };
+export type DealImpact = {
+  stage_changes: number;
+  activities_deleted: number;
+  activities_kept: number;
+};
 
 export type DashboardMonth = {
   month: string;

@@ -16,19 +16,35 @@ describe("OrganizationForm", () => {
   });
 
   it("suggests industries already used", () => {
-    render(<OrganizationForm industries={["Retail", "Software"]} onSubmit={vi.fn()} onCancel={() => {}} />);
+    render(
+      <OrganizationForm
+        industries={["Retail", "Software"]}
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
+    );
     const input = screen.getByLabelText("Industry");
     const list = document.getElementById(input.getAttribute("list")!)!;
-    expect([...list.querySelectorAll("option")].map((o) => o.value)).toEqual(["Retail", "Software"]);
+    expect([...list.querySelectorAll("option")].map((o) => o.value)).toEqual([
+      "Retail",
+      "Software",
+    ]);
   });
 
   it("sends the body and shows the backend's field messages", async () => {
-    const onSubmit = vi.fn().mockRejectedValue(new ApiError(422, "x", { website: MESSAGES.website }));
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValue(new ApiError(422, "x", { website: MESSAGES.website }));
     render(<OrganizationForm industries={[]} onSubmit={onSubmit} onCancel={() => {}} />);
     await userEvent.type(screen.getByLabelText("Name"), "Acme Ltd");
     await userEvent.type(screen.getByLabelText("Website"), "acme.com");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(onSubmit).toHaveBeenCalledWith({ name: "Acme Ltd", website: "acme.com", industry: null, notes: null });
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: "Acme Ltd",
+      website: "acme.com",
+      industry: null,
+      notes: null,
+    });
     expect(await screen.findByText(MESSAGES.website)).toBeInTheDocument();
     expect(screen.getByLabelText("Website")).toHaveAccessibleDescription(MESSAGES.website);
   });

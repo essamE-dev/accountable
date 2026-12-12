@@ -26,7 +26,13 @@ function names() {
 
 function renderTable(extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
   return render(
-    <DataTable rows={rows} columns={columns} noun={["company", "companies"]} searchPlaceholder="Search companies" {...extra} />,
+    <DataTable
+      rows={rows}
+      columns={columns}
+      noun={["company", "companies"]}
+      searchPlaceholder="Search companies"
+      {...extra}
+    />,
   );
 }
 
@@ -49,10 +55,16 @@ describe("DataTable", () => {
     const valueHeading = screen.getByRole("button", { name: /Value/ });
     await userEvent.click(valueHeading);
     expect(names()).toEqual(["Cog Co", "Bolt Inc", "Acme Ltd"]);
-    expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute("aria-sort", "ascending");
+    expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute(
+      "aria-sort",
+      "ascending",
+    );
     await userEvent.click(valueHeading);
     expect(names()).toEqual(["Acme Ltd", "Bolt Inc", "Cog Co"]);
-    expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute("aria-sort", "descending");
+    expect(screen.getByRole("columnheader", { name: /Value/ })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
     await userEvent.click(screen.getByRole("button", { name: /Name/ }));
     expect(names()).toEqual(["Acme Ltd", "Bolt Inc", "Cog Co"]);
   });

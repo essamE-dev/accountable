@@ -8,7 +8,9 @@ export const contactSchema = z.object({
   phone: z.string(),
   job_title: z.string(),
   organization_id: requiredText(MESSAGES.organization_id),
-  status: z.string().refine((v) => ["lead", "qualified", "customer"].includes(v), { error: MESSAGES.status }),
+  status: z
+    .string()
+    .refine((v) => ["lead", "qualified", "customer"].includes(v), { error: MESSAGES.status }),
 });
 
 export type ContactValues = z.infer<typeof contactSchema>;

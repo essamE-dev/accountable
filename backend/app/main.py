@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -15,7 +15,7 @@ from backend.app.seed.run import reset_to_sample_data
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     # A new database starts with the sample data (spec SD-3).
     if db.database_exists():
         db.create_tables()
@@ -24,11 +24,22 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="Accountable", lifespan=lifespan)
-app.add_exception_handler(RequestValidationError, validation_handler)
-app.add_exception_handler(FieldError, field_error_handler)
+app = FastAPI(
+    title="Accountable",
+    lifespan=lifespan,
+    exception_handlers={
+        RequestValidationError: validation_handler,
+        FieldError: field_error_handler,
+    },
+)
 
-for router in (organizations_router, contacts_router, deals_router, activities_router, dashboard_router):
+for router in (
+    organizations_router,
+    contacts_router,
+    deals_router,
+    activities_router,
+    dashboard_router,
+):
     app.include_router(router, prefix="/api")
 
 

@@ -2,7 +2,9 @@
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import Connection, Engine, create_engine, event
 from sqlalchemy.pool import NullPool
 
@@ -61,3 +63,7 @@ def get_conn() -> Iterator[Connection]:
     """
     with get_engine().begin() as conn:
         yield conn
+
+
+# Route parameter type that gives the route its request's connection.
+Conn = Annotated[Connection, Depends(get_conn)]

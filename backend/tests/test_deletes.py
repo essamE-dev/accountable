@@ -5,7 +5,11 @@ from backend.app.core import db, tables
 
 def activity_rows():
     with db.get_engine().connect() as conn:
-        rows = conn.execute(select(tables.activities).order_by(tables.activities.c.id)).mappings().all()
+        rows = (
+            conn.execute(select(tables.activities).order_by(tables.activities.c.id))
+            .mappings()
+            .all()
+        )
     return {row["description"]: dict(row) for row in rows}
 
 
@@ -33,7 +37,10 @@ def test_deleting_a_contact_keeps_deals_and_shared_activities(client, make):
 
 def test_deleting_a_deal_removes_stage_changes_and_deal_only_activities(client, make):
     _, contact, deal = make.world()
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "before_id": None, "after_id": None})
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "qualified", "before_id": None, "after_id": None},
+    )
     make.activity(deal_id=deal["id"], description="deal only")
     make.activity(contact_id=contact["id"], deal_id=deal["id"], description="shared")
     assert client.delete(f"/api/deals/{deal['id']}").status_code == 204
@@ -47,13 +54,22 @@ def test_deleting_a_deal_removes_stage_changes_and_deal_only_activities(client, 
 def test_delete_impact_matches_what_the_delete_does(client, make):
     org, contact, deal = make.world()
     make.contact(org["id"], name="Sam", email="sam@acme.com")
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "before_id": None, "after_id": None})
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "proposal", "before_id": None, "after_id": None})
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "qualified", "before_id": None, "after_id": None},
+    )
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "proposal", "before_id": None, "after_id": None},
+    )
     make.activity(contact_id=contact["id"], description="contact only")
     make.activity(deal_id=deal["id"], description="deal only")
     make.activity(contact_id=contact["id"], deal_id=deal["id"], description="shared")
 
-    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {"contacts": 2, "deals": 1}
+    assert client.get(f"/api/organizations/{org['id']}/delete-impact").json() == {
+        "contacts": 2,
+        "deals": 1,
+    }
     assert client.get(f"/api/contacts/{contact['id']}/delete-impact").json() == {
         "deals": 1,
         "activities_deleted": 1,

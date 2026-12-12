@@ -5,7 +5,8 @@ import { useDeleteRecord, useSaveRecord } from "@/shared/api/mutations";
 import type { TimelineEntry } from "@/shared/api/types";
 import type { toActivityBody } from "./schema";
 
-export const useSaveActivity = () => useSaveRecord<ReturnType<typeof toActivityBody>, TimelineEntry>("/activities");
+export const useSaveActivity = () =>
+  useSaveRecord<ReturnType<typeof toActivityBody>, TimelineEntry>("/activities");
 export const useDeleteActivity = () => useDeleteRecord("/activities");
 
 /**
@@ -20,7 +21,11 @@ export function useFollowUps() {
       api.patch<TimelineEntry>(`/activities/${id}/follow-up`, { done }),
     onSettled: async (_data, _error, { id }) => {
       await client.invalidateQueries();
-      setPending(({ [id]: _, ...rest }) => rest);
+      setPending((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
     },
   });
   return {

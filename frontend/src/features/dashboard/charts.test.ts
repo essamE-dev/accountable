@@ -36,7 +36,12 @@ describe("revenueSeries", () => {
 
 describe("wonLostSeries", () => {
   it("gives won and lost counts per month", () => {
-    expect(wonLostSeries(months).points[0]).toEqual({ label: "Nov", title: "Nov 2026", won: 1, lost: 2 });
+    expect(wonLostSeries(months).points[0]).toEqual({
+      label: "Nov",
+      title: "Nov 2026",
+      won: 1,
+      lost: 2,
+    });
     expect(wonLostSeries(months).empty).toBe(false);
   });
 
@@ -54,12 +59,22 @@ describe("pipelineRows", () => {
   it("sizes each bar against the biggest stage value", () => {
     const { rows, empty } = pipelineRows(stages);
     expect(empty).toBe(false);
-    expect(rows[0]).toMatchObject({ stage: "new", name: "New", count: 2, value: 40000, expected: 4000, valueWidth: 100, expectedWidth: 10 });
+    expect(rows[0]).toMatchObject({
+      stage: "new",
+      name: "New",
+      count: 2,
+      value: 40000,
+      expected: 4000,
+      valueWidth: 100,
+      expectedWidth: 10,
+    });
     expect(rows[1]).toMatchObject({ name: "Proposal", valueWidth: 50, expectedWidth: 25 });
   });
 
   it("is empty when there are no open deals", () => {
-    expect(pipelineRows([{ stage: "new", count: 0, value: 0, expected_value: 0 }]).empty).toBe(true);
+    expect(pipelineRows([{ stage: "new", count: 0, value: 0, expected_value: 0 }]).empty).toBe(
+      true,
+    );
   });
 });
 

@@ -21,7 +21,14 @@ function optionNames(label: string) {
 
 describe("DealForm", () => {
   it("fills in probability when the stage changes and lets it be typed over", async () => {
-    render(<DealForm organizations={organizations} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />);
+    render(
+      <DealForm
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
+    );
     expect(screen.getByLabelText("Probability")).toHaveValue(10);
     await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
     expect(screen.getByLabelText("Probability")).toHaveValue(50);
@@ -34,14 +41,27 @@ describe("DealForm", () => {
 
   it("starts at the stage it was opened with", () => {
     render(
-      <DealForm organizations={organizations} contacts={contacts} stage="negotiation" onSubmit={vi.fn()} onCancel={() => {}} />,
+      <DealForm
+        organizations={organizations}
+        contacts={contacts}
+        stage="negotiation"
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
     );
     expect(screen.getByLabelText("Stage")).toHaveValue("negotiation");
     expect(screen.getByLabelText("Probability")).toHaveValue(75);
   });
 
   it("offers only the chosen organization's contacts", async () => {
-    render(<DealForm organizations={organizations} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />);
+    render(
+      <DealForm
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
+    );
     expect(screen.getByLabelText("Main contact")).toBeDisabled();
     await userEvent.selectOptions(screen.getByLabelText("Organization"), "Acme Ltd");
     expect(optionNames("Main contact")).toEqual(["Dana Whitfield", "Sam Okafor"]);
@@ -53,17 +73,39 @@ describe("DealForm", () => {
 
   it("asks an orphaned deal for an organization and a main contact", async () => {
     const onSubmit = vi.fn();
-    const orphan = deal(9, "Lost link", { organization_id: null, organization_name: null, contact_id: null, contact_name: null });
-    render(<DealForm initial={orphan} organizations={organizations} contacts={contacts} onSubmit={onSubmit} onCancel={() => {}} />);
+    const orphan = deal(9, "Lost link", {
+      organization_id: null,
+      organization_name: null,
+      contact_id: null,
+      contact_name: null,
+    });
+    render(
+      <DealForm
+        initial={orphan}
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
     expect(screen.getByLabelText("Organization")).toHaveValue("");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByLabelText("Organization")).toHaveAccessibleDescription(MESSAGES.organization_id);
+    expect(screen.getByLabelText("Organization")).toHaveAccessibleDescription(
+      MESSAGES.organization_id,
+    );
     expect(screen.getByLabelText("Main contact")).toHaveAccessibleDescription(MESSAGES.contact_id);
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("shows the value error next to the value field", async () => {
-    render(<DealForm organizations={organizations} contacts={contacts} onSubmit={vi.fn()} onCancel={() => {}} />);
+    render(
+      <DealForm
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={vi.fn()}
+        onCancel={() => {}}
+      />,
+    );
     await userEvent.type(screen.getByLabelText("Value ($)"), "-5");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByLabelText("Value ($)")).toHaveAccessibleDescription(MESSAGES.value);
@@ -71,7 +113,14 @@ describe("DealForm", () => {
 
   it("sends a full deal", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
-    render(<DealForm organizations={organizations} contacts={contacts} onSubmit={onSubmit} onCancel={() => {}} />);
+    render(
+      <DealForm
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
     await userEvent.type(screen.getByLabelText("Name"), "Licence");
     await userEvent.selectOptions(screen.getByLabelText("Organization"), "Bolt Inc");
     await userEvent.selectOptions(screen.getByLabelText("Main contact"), "Priya Raman");
@@ -93,20 +142,40 @@ describe("DealForm", () => {
   it("keeps a probability typed after a stage change, even when it equals the old one", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const qualified = deal(5, "Renewal", { stage: "qualified", probability: 25 });
-    render(<DealForm initial={qualified} organizations={organizations} contacts={contacts} onSubmit={onSubmit} onCancel={() => {}} />);
+    render(
+      <DealForm
+        initial={qualified}
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
     await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
     await userEvent.clear(screen.getByLabelText("Probability"));
     await userEvent.type(screen.getByLabelText("Probability"), "25");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ stage: "proposal", probability: 25, probability_typed: true }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ stage: "proposal", probability: 25, probability_typed: true }),
+    );
   });
 
   it("does not mark the probability as typed when only the stage changes", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     const qualified = deal(5, "Renewal", { stage: "qualified", probability: 25 });
-    render(<DealForm initial={qualified} organizations={organizations} contacts={contacts} onSubmit={onSubmit} onCancel={() => {}} />);
+    render(
+      <DealForm
+        initial={qualified}
+        organizations={organizations}
+        contacts={contacts}
+        onSubmit={onSubmit}
+        onCancel={() => {}}
+      />,
+    );
     await userEvent.selectOptions(screen.getByLabelText("Stage"), "Proposal");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ probability: 50, probability_typed: false }));
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ probability: 50, probability_typed: false }),
+    );
   });
 });

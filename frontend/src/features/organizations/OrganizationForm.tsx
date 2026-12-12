@@ -1,11 +1,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { Organization } from "@/shared/api/types";
 import { submitWithErrors } from "@/shared/lib/submit";
 import { Field } from "@/shared/ui/Field";
 import { FormActions } from "@/shared/ui/FormActions";
-import { type OrganizationValues, emptyOrganization, organizationSchema, toOrganizationBody } from "./schema";
+import {
+  type OrganizationValues,
+  emptyOrganization,
+  organizationSchema,
+  toOrganizationBody,
+} from "./schema";
 
 type Body = ReturnType<typeof toOrganizationBody>;
 
@@ -19,7 +24,7 @@ type Props = {
 export function OrganizationForm({ initial, industries, onSubmit, onCancel }: Props) {
   const listId = useId();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, setError, formState } = useForm<OrganizationValues>({
+  const { register, handleSubmit, setError, setFocus, formState } = useForm<OrganizationValues>({
     resolver: zodResolver(organizationSchema),
     defaultValues: initial
       ? {
@@ -31,17 +36,25 @@ export function OrganizationForm({ initial, industries, onSubmit, onCancel }: Pr
       : emptyOrganization,
   });
   const errors = formState.errors;
+  // Start typing straight away when the drawer opens.
+  useEffect(() => {
+    setFocus("name");
+  }, [setFocus]);
 
   const save = handleSubmit(async (values) => {
     setFormError(
-      await submitWithErrors(() => onSubmit(toOrganizationBody(values)), setError, Object.keys(emptyOrganization)),
+      await submitWithErrors(
+        () => onSubmit(toOrganizationBody(values)),
+        setError,
+        Object.keys(emptyOrganization),
+      ),
     );
   });
 
   return (
     <form className="form" onSubmit={save} noValidate>
       <Field label="Name" error={errors.name?.message}>
-        <input {...register("name")} autoFocus />
+        <input {...register("name")} />
       </Field>
       <Field label="Website" error={errors.website?.message}>
         <input {...register("website")} placeholder="acme.com" />

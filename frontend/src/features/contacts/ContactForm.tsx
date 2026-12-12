@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { Contact, Organization } from "@/shared/api/types";
 import { STATUSES } from "@/shared/lib/stages";
@@ -19,7 +19,7 @@ type Props = {
 
 export function ContactForm({ initial, organizations, onSubmit, onCancel }: Props) {
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, setError, formState } = useForm<ContactValues>({
+  const { register, handleSubmit, setError, setFocus, formState } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: initial
       ? {
@@ -33,15 +33,25 @@ export function ContactForm({ initial, organizations, onSubmit, onCancel }: Prop
       : emptyContact,
   });
   const errors = formState.errors;
+  // Start typing straight away when the drawer opens.
+  useEffect(() => {
+    setFocus("name");
+  }, [setFocus]);
 
   const save = handleSubmit(async (values) => {
-    setFormError(await submitWithErrors(() => onSubmit(toContactBody(values)), setError, Object.keys(emptyContact)));
+    setFormError(
+      await submitWithErrors(
+        () => onSubmit(toContactBody(values)),
+        setError,
+        Object.keys(emptyContact),
+      ),
+    );
   });
 
   return (
     <form className="form" onSubmit={save} noValidate>
       <Field label="Name" error={errors.name?.message}>
-        <input {...register("name")} autoFocus />
+        <input {...register("name")} />
       </Field>
       <Field label="Email" error={errors.email?.message}>
         <input type="email" {...register("email")} />

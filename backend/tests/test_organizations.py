@@ -12,7 +12,9 @@ def test_create_read_update_delete_organization(client):
     assert read["industry"] == "Software"
     assert read["contacts"] == [] and read["deals"] == [] and read["timeline"] == []
 
-    updated = client.put(f"/api/organizations/{org['id']}", json={"name": "Acme Group", "industry": "Retail"})
+    updated = client.put(
+        f"/api/organizations/{org['id']}", json={"name": "Acme Group", "industry": "Retail"}
+    )
     assert updated.status_code == 200
     again = client.get(f"/api/organizations/{org['id']}").json()
     assert again["name"] == "Acme Group"
@@ -38,18 +40,31 @@ def test_list_organizations_includes_counts_and_open_value(client, make):
     assert rows["Acme Ltd"]["deal_count"] == 4
     assert rows["Acme Ltd"]["open_deal_count"] == 2
     assert rows["Acme Ltd"]["open_value"] == 12500.50
-    assert rows["Bolt Inc"] == {**rows["Bolt Inc"], "contact_count": 0, "deal_count": 0, "open_value": 0}
+    assert rows["Bolt Inc"] == {
+        **rows["Bolt Inc"],
+        "contact_count": 0,
+        "deal_count": 0,
+        "open_value": 0,
+    }
     assert other["id"] != acme["id"]
 
 
 def test_organization_page_has_contacts_deals_and_one_combined_timeline(client, make):
     org, contact, deal = make.world()
-    make.activity(contact_id=contact["id"], description="On contact", occurred_at="2026-12-01T09:00:00")
+    make.activity(
+        contact_id=contact["id"], description="On contact", occurred_at="2026-12-01T09:00:00"
+    )
     make.activity(deal_id=deal["id"], description="On deal", occurred_at="2026-12-03T09:00:00")
     make.activity(
-        contact_id=contact["id"], deal_id=deal["id"], description="On both", occurred_at="2026-12-05T09:00:00"
+        contact_id=contact["id"],
+        deal_id=deal["id"],
+        description="On both",
+        occurred_at="2026-12-05T09:00:00",
     )
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "before_id": None, "after_id": None})
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "qualified", "before_id": None, "after_id": None},
+    )
 
     page = client.get(f"/api/organizations/{org['id']}").json()
     assert [c["id"] for c in page["contacts"]] == [contact["id"]]

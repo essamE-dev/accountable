@@ -11,7 +11,12 @@ export const organizationSchema = z.object({
 
 export type OrganizationValues = z.infer<typeof organizationSchema>;
 
-export const emptyOrganization: OrganizationValues = { name: "", website: "", industry: "", notes: "" };
+export const emptyOrganization: OrganizationValues = {
+  name: "",
+  website: "",
+  industry: "",
+  notes: "",
+};
 
 export function toOrganizationBody(values: OrganizationValues) {
   return {

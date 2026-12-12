@@ -18,13 +18,18 @@ export function Funnel({ funnel }: { funnel: Dashboard["funnel"] }) {
             const stage = stageOf(row.stage);
             return (
               <li key={row.stage}>
-                <div className="funnel-bar" style={{ width: `${row.width}%`, background: stage.fill, color: stage.ink }}>
+                <div
+                  className="funnel-bar"
+                  style={{ width: `${row.width}%`, background: stage.fill, color: stage.ink }}
+                >
                   <span>
                     {row.name} · <span className="mono">{row.deals}</span>
                   </span>
                   <Money value={row.value} short />
                 </div>
-                {row.movedOn !== null ? <div className="funnel-step">{row.movedOn}% of value moved on</div> : null}
+                {row.movedOn !== null ? (
+                  <div className="funnel-step">{row.movedOn}% of value moved on</div>
+                ) : null}
               </li>
             );
           })}

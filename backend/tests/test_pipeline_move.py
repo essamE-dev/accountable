@@ -1,6 +1,7 @@
 def move(client, deal_id, stage, before_id=None, after_id=None):
     response = client.patch(
-        f"/api/deals/{deal_id}/move", json={"stage": stage, "before_id": before_id, "after_id": after_id}
+        f"/api/deals/{deal_id}/move",
+        json={"stage": stage, "before_id": before_id, "after_id": after_id},
     )
     assert response.status_code == 200, response.text
     return response.json()
@@ -12,7 +13,11 @@ def column(client, stage):
 
 
 def stage_changes(client, deal_id):
-    return [e for e in client.get(f"/api/deals/{deal_id}").json()["timeline"] if e["type"] == "stage_change"]
+    return [
+        e
+        for e in client.get(f"/api/deals/{deal_id}").json()["timeline"]
+        if e["type"] == "stage_change"
+    ]
 
 
 def setup_columns(make):
@@ -20,7 +25,13 @@ def setup_columns(make):
     contact = make.contact(org["id"])
     made = {}
     # Each new deal goes to the top, so make them bottom-up.
-    for name, stage in [("N3", "new"), ("N2", "new"), ("N1", "new"), ("P2", "proposal"), ("P1", "proposal")]:
+    for name, stage in [
+        ("N3", "new"),
+        ("N2", "new"),
+        ("N1", "new"),
+        ("P2", "proposal"),
+        ("P1", "proposal"),
+    ]:
         made[name] = make.deal(org["id"], contact["id"], name=name, stage=stage)
     return made
 
@@ -33,7 +44,13 @@ def test_new_deal_goes_to_the_top_of_its_column(client, make):
 
 def test_moving_to_another_column_changes_stage_probability_and_place(client, make):
     deals = setup_columns(make)
-    moved = move(client, deals["N2"]["id"], "proposal", before_id=deals["P1"]["id"], after_id=deals["P2"]["id"])
+    moved = move(
+        client,
+        deals["N2"]["id"],
+        "proposal",
+        before_id=deals["P1"]["id"],
+        after_id=deals["P2"]["id"],
+    )
     assert moved["stage"] == "proposal"
     assert moved["probability"] == 50
     assert column(client, "proposal") == ["P1", "N2", "P2"]
@@ -45,7 +62,9 @@ def test_moving_to_another_column_changes_stage_probability_and_place(client, ma
 def test_moving_within_a_column_changes_only_position(client, make):
     deals = setup_columns(make)
     client.put(f"/api/deals/{deals['N1']['id']}", json={**deals["N1"], "probability": 15})
-    moved = move(client, deals["N1"]["id"], "new", before_id=deals["N2"]["id"], after_id=deals["N3"]["id"])
+    moved = move(
+        client, deals["N1"]["id"], "new", before_id=deals["N2"]["id"], after_id=deals["N3"]["id"]
+    )
     assert column(client, "new") == ["N2", "N1", "N3"]
     assert moved["probability"] == 15
     assert stage_changes(client, deals["N1"]["id"]) == []
@@ -64,8 +83,12 @@ def test_moving_to_top_bottom_and_an_empty_column(client, make):
 
 def test_moving_to_won_applies_100_percent_and_close_date_rule(client, make):
     org, contact, _ = make.world()
-    future = make.deal(org["id"], contact["id"], name="Future", stage="negotiation", close_date="2027-03-01")
-    past = make.deal(org["id"], contact["id"], name="Past", stage="negotiation", close_date="2026-12-01")
+    future = make.deal(
+        org["id"], contact["id"], name="Future", stage="negotiation", close_date="2027-03-01"
+    )
+    past = make.deal(
+        org["id"], contact["id"], name="Past", stage="negotiation", close_date="2026-12-01"
+    )
     won_future = move(client, future["id"], "won")
     won_past = move(client, past["id"], "won")
     assert won_future["probability"] == 100 and won_future["close_date"] == "2026-12-09"

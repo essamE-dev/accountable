@@ -14,7 +14,8 @@ export function schemaErrors(schema: z.ZodType, values: unknown): Record<string,
   return errors;
 }
 
-export const requiredText = (message: string) => z.string().refine((v) => v.trim().length > 0, { error: message });
+export const requiredText = (message: string) =>
+  z.string().refine((v) => v.trim().length > 0, { error: message });
 
 export const blankToNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
@@ -26,7 +27,11 @@ export function isWebsite(value: string): boolean {
   const withScheme = text.includes("://") ? text : `https://${text}`;
   try {
     const url = new URL(withScheme);
-    return (url.protocol === "http:" || url.protocol === "https:") && url.hostname.includes(".") && !url.hostname.startsWith(".");
+    return (
+      (url.protocol === "http:" || url.protocol === "https:") &&
+      url.hostname.includes(".") &&
+      !url.hostname.startsWith(".")
+    );
   } catch {
     return false;
   }

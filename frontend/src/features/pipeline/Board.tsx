@@ -20,7 +20,14 @@ import type { Deal } from "@/shared/api/types";
 import { STAGES, type StageKey, stageOf } from "@/shared/lib/stages";
 import { Column } from "./Column";
 import { CardBody } from "./DealCard";
-import { type Columns, type Neighbours, columnTotals, groupByStage, matchesSearch, neighbours } from "./pipeline";
+import {
+  type Columns,
+  type Neighbours,
+  columnTotals,
+  groupByStage,
+  matchesSearch,
+  neighbours,
+} from "./pipeline";
 
 type Props = {
   deals: Deal[];
@@ -46,7 +53,10 @@ const collisions: CollisionDetection = (args) => {
 
 function containerOf(columns: Columns, id: UniqueIdentifier): StageKey | null {
   if (typeof id === "string" && id.startsWith("column:")) return id.slice(7) as StageKey;
-  return (Object.keys(columns) as StageKey[]).find((stage) => columns[stage].includes(Number(id))) ?? null;
+  return (
+    (Object.keys(columns) as StageKey[]).find((stage) => columns[stage].includes(Number(id))) ??
+    null
+  );
 }
 
 export function Board({ deals, search, onMove, onAdd }: Props) {
@@ -124,7 +134,10 @@ export function Board({ deals, search, onMove, onAdd }: Props) {
     if (overIndex >= 0 && overIndex !== fromIndex) column = arrayMove(column, fromIndex, overIndex);
     const near = neighbours(column, id);
     const before = neighbours(groupByStage(deals)[original.stage], id);
-    const unchanged = stage === original.stage && near.before_id === before.before_id && near.after_id === before.after_id;
+    const unchanged =
+      stage === original.stage &&
+      near.before_id === before.before_id &&
+      near.after_id === before.after_id;
     if (!unchanged) onMove({ dealId: id, stage, near });
     finish();
   };
@@ -150,7 +163,13 @@ export function Board({ deals, search, onMove, onAdd }: Props) {
     <DndContext
       sensors={sensors}
       collisionDetection={collisions}
-      accessibility={{ announcements, screenReaderInstructions: { draggable: "Press Space to pick up a card, use the arrow keys to move it, and Space again to drop it. Press Escape to cancel." } }}
+      accessibility={{
+        announcements,
+        screenReaderInstructions: {
+          draggable:
+            "Press Space to pick up a card, use the arrow keys to move it, and Space again to drop it. Press Escape to cancel.",
+        },
+      }}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}

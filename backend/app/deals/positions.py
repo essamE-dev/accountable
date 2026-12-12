@@ -12,10 +12,8 @@ def position_for_drop(column: list[float], index: int) -> tuple[float, list[floa
     """
     above = column[index - 1] if index > 0 else None
     below = column[index] if index < len(column) else None
-    if above is None and below is None:
-        return 1.0, None
     if above is None:
-        return below - 1, None
+        return (1.0 if below is None else below - 1), None
     if below is None:
         return above + 1, None
     if below - above < MIN_GAP:

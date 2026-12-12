@@ -36,8 +36,12 @@ export function Timeline({ entries, onEdit, onDelete, onFollowUp }: Props) {
               </p>
               <p className="entry-meta">
                 <span className="mono">{formatDateTime(entry.occurred_at)}</span>
-                {entry.contact_id ? <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link> : null}
-                {entry.deal_id ? <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link> : null}
+                {entry.contact_id ? (
+                  <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
+                ) : null}
+                {entry.deal_id ? (
+                  <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+                ) : null}
               </p>
               {entry.follow_up_date ? (
                 <label className={entry.follow_up_done ? "follow-up done" : "follow-up"}>
@@ -53,10 +57,20 @@ export function Timeline({ entries, onEdit, onDelete, onFollowUp }: Props) {
               ) : null}
             </div>
             <div className="entry-actions">
-              <button type="button" className="icon-btn" aria-label="Edit activity" onClick={() => onEdit(entry)}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Edit activity"
+                onClick={() => onEdit(entry)}
+              >
                 <Pencil size={15} />
               </button>
-              <button type="button" className="icon-btn danger" aria-label="Delete activity" onClick={() => onDelete(entry)}>
+              <button
+                type="button"
+                className="icon-btn danger"
+                aria-label="Delete activity"
+                onClick={() => onDelete(entry)}
+              >
                 <Trash2 size={15} />
               </button>
             </div>

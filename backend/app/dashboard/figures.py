@@ -3,7 +3,7 @@
 from datetime import date, timedelta
 from typing import Any
 
-from sqlalchemy import Connection, and_, func, select, true
+from sqlalchemy import Connection, and_, select, true
 
 from backend.app.activities import service as activities_service
 from backend.app.core import clock
@@ -47,7 +47,9 @@ def _closed_in_window(
 ) -> list[dict[str, Any]]:
     """Won or lost deals closed in the 12 months up to today. A close date edited into
     the future isn't counted yet, so the tiles agree with the monthly chart."""
-    return [d for d in all_deals if d["stage"] == stage and window_start <= d["close_date"] <= today]
+    return [
+        d for d in all_deals if d["stage"] == stage and window_start <= d["close_date"] <= today
+    ]
 
 
 def _tiles(all_deals: list[dict[str, Any]], today: date, window_start: date) -> dict[str, Any]:
@@ -60,9 +62,13 @@ def _tiles(all_deals: list[dict[str, Any]], today: date, window_start: date) -> 
         "open_value": _dollars(sum(d["value_cents"] for d in open_deals)),
         "open_deals": len(open_deals),
         "late_deals": sum(1 for d in open_deals if is_late(d["stage"], d["close_date"], today)),
-        "expected_revenue": _dollars(sum(round(d["value_cents"] * d["probability"] / 100) for d in open_deals)),
+        "expected_revenue": _dollars(
+            sum(round(d["value_cents"] * d["probability"] / 100) for d in open_deals)
+        ),
         "revenue_won": _dollars(sum(d["value_cents"] for d in won)),
-        "revenue_won_this_month": _dollars(sum(d["value_cents"] for d in won if d["close_date"] >= this_month)),
+        "revenue_won_this_month": _dollars(
+            sum(d["value_cents"] for d in won if d["close_date"] >= this_month)
+        ),
         "deals_won": len(won),
         "deals_lost": len(lost),
         "win_rate": round(len(won) * 100 / closed) if closed else None,
@@ -73,7 +79,11 @@ def _months(all_deals: list[dict[str, Any]], starts: list[date]) -> list[dict[st
     """Won and lost deals per month, by close date (spec concern 10)."""
     rows = []
     for start in starts:
-        in_month = [d for d in all_deals if (d["close_date"].year, d["close_date"].month) == (start.year, start.month)]
+        in_month = [
+            d
+            for d in all_deals
+            if (d["close_date"].year, d["close_date"].month) == (start.year, start.month)
+        ]
         won = [d for d in in_month if d["stage"] == "won"]
         rows.append(
             {
@@ -97,18 +107,24 @@ def _pipeline_by_stage(all_deals: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "stage": stage,
                 "count": len(in_stage),
                 "value": _dollars(sum(d["value_cents"] for d in in_stage)),
-                "expected_value": _dollars(sum(round(d["value_cents"] * d["probability"] / 100) for d in in_stage)),
+                "expected_value": _dollars(
+                    sum(round(d["value_cents"] * d["probability"] / 100) for d in in_stage)
+                ),
             }
         )
     return rows
 
 
-def _funnel(conn: Connection, all_deals: list[dict[str, Any]], window_start: date) -> list[dict[str, Any]]:
+def _funnel(
+    conn: Connection, all_deals: list[dict[str, Any]], window_start: date
+) -> list[dict[str, Any]]:
     """Each deal created in the window counts towards every stage up to the furthest it reached."""
     reached: dict[int, int] = {}
     for deal in all_deals:
         if deal["created_at"].date() >= window_start:
-            reached[deal["id"]] = FUNNEL_STAGES.index(deal["stage"]) if deal["stage"] in FUNNEL_STAGES else 0
+            reached[deal["id"]] = (
+                FUNNEL_STAGES.index(deal["stage"]) if deal["stage"] in FUNNEL_STAGES else 0
+            )
     history = conn.execute(
         select(activities.c.deal_id, activities.c.from_stage, activities.c.to_stage).where(
             and_(activities.c.type == "stage_change", activities.c.deal_id.is_not(None))
@@ -125,7 +141,9 @@ def _funnel(conn: Connection, all_deals: list[dict[str, Any]], window_start: dat
     steps = []
     for index, stage in enumerate(FUNNEL_STAGES):
         ids = [deal_id for deal_id, furthest in reached.items() if furthest >= index]
-        steps.append({"stage": stage, "deals": len(ids), "value": _dollars(sum(value_of[i] for i in ids))})
+        steps.append(
+            {"stage": stage, "deals": len(ids), "value": _dollars(sum(value_of[i] for i in ids))}
+        )
     return steps
 
 
@@ -141,5 +159,3 @@ def _follow_ups(conn: Connection, today: date) -> dict[str, list[dict[str, Any]]
         "overdue": [e for e in entries if e["follow_up_date"] < today],
         "upcoming": [e for e in entries if e["follow_up_date"] >= today],
     }
-
-

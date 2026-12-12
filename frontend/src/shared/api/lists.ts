@@ -6,7 +6,10 @@ import type { Contact, Deal, Organization } from "./types";
 /** Lists used by more than one feature (tables, form pickers, the board). */
 
 export function useOrganizationList() {
-  return useQuery({ queryKey: keys.organizations, queryFn: () => api.get<Organization[]>("/organizations") });
+  return useQuery({
+    queryKey: keys.organizations,
+    queryFn: () => api.get<Organization[]>("/organizations"),
+  });
 }
 
 export function useContactList() {

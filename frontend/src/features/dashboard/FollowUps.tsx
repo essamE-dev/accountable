@@ -6,7 +6,8 @@ import { Panel } from "@/shared/layout/Panel";
 
 function Subject({ entry }: { entry: TimelineEntry }) {
   if (entry.deal_id) return <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>;
-  if (entry.contact_id) return <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>;
+  if (entry.contact_id)
+    return <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>;
   return null;
 }
 
@@ -19,7 +20,8 @@ export function FollowUps({ followUps }: { followUps: Dashboard["follow_ups"] })
   ];
   const aside = (
     <>
-      <span className="overdue-count">{followUps.overdue.length} overdue</span> · {followUps.upcoming.length} upcoming
+      <span className="overdue-count">{followUps.overdue.length} overdue</span> ·{" "}
+      {followUps.upcoming.length} upcoming
     </>
   );
   return (

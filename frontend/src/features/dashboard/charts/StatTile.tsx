@@ -1,6 +1,14 @@
 import { type ReactNode, useId } from "react";
 
-export function StatTile({ label, value, detail }: { label: string; value: ReactNode; detail: ReactNode }) {
+export function StatTile({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: ReactNode;
+  detail: ReactNode;
+}) {
   const id = useId();
   return (
     <section className="panel tile" aria-labelledby={id}>

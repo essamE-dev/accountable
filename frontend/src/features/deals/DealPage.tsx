@@ -47,7 +47,11 @@ export function DealPage() {
             ],
             [
               "Main contact",
-              d.contact_id ? <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link> : <OrphanLabel>No main contact</OrphanLabel>,
+              d.contact_id ? (
+                <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link>
+              ) : (
+                <OrphanLabel>No main contact</OrphanLabel>
+              ),
             ],
           ]}
         />

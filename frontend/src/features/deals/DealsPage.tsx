@@ -16,13 +16,52 @@ import { Money } from "@/shared/ui/Money";
 const stageOrder = (deal: Deal) => STAGES.findIndex((s) => s.key === deal.stage);
 
 const columns: Column<Deal>[] = [
-  { id: "name", header: "Name", value: (d) => d.name, cell: (d) => <span className="name">{d.name}</span> },
-  { id: "organization", header: "Organization", value: (d) => d.organization_name, cell: (d) => <OrganizationName deal={d} /> },
-  { id: "contact", header: "Main contact", value: (d) => d.contact_name, cell: (d) => <ContactName deal={d} /> },
-  { id: "stage", header: "Stage", value: stageOrder, searchable: false, cell: (d) => <StageBadge stage={d.stage} /> },
-  { id: "value", header: "Value", value: (d) => d.value, align: "right", cell: (d) => <Money value={d.value} /> },
-  { id: "probability", header: "Probability", value: (d) => d.probability, align: "right", cell: (d) => <span className="mono">{d.probability}%</span> },
-  { id: "close_date", header: "Close date", value: (d) => d.close_date, searchable: false, cell: (d) => <CloseDate deal={d} /> },
+  {
+    id: "name",
+    header: "Name",
+    value: (d) => d.name,
+    cell: (d) => <span className="name">{d.name}</span>,
+  },
+  {
+    id: "organization",
+    header: "Organization",
+    value: (d) => d.organization_name,
+    cell: (d) => <OrganizationName deal={d} />,
+  },
+  {
+    id: "contact",
+    header: "Main contact",
+    value: (d) => d.contact_name,
+    cell: (d) => <ContactName deal={d} />,
+  },
+  {
+    id: "stage",
+    header: "Stage",
+    value: stageOrder,
+    searchable: false,
+    cell: (d) => <StageBadge stage={d.stage} />,
+  },
+  {
+    id: "value",
+    header: "Value",
+    value: (d) => d.value,
+    align: "right",
+    cell: (d) => <Money value={d.value} />,
+  },
+  {
+    id: "probability",
+    header: "Probability",
+    value: (d) => d.probability,
+    align: "right",
+    cell: (d) => <span className="mono">{d.probability}%</span>,
+  },
+  {
+    id: "close_date",
+    header: "Close date",
+    value: (d) => d.close_date,
+    searchable: false,
+    cell: (d) => <CloseDate deal={d} />,
+  },
 ];
 
 export function DealsPage() {
@@ -54,8 +93,19 @@ export function DealsPage() {
           onDelete={(d) => setDeleting({ kind: "deal", id: d.id, name: d.name })}
         />
       ) : null}
-      {editing ? <DealFormDrawer initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} /> : null}
-      {deleting ? <DeleteFlow request={deleting} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} /> : null}
+      {editing ? (
+        <DealFormDrawer
+          initial={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteFlow
+          request={deleting}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
+      ) : null}
     </>
   );
 }

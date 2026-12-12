@@ -47,13 +47,20 @@ export function neighbours(column: number[], dealId: number): Neighbours {
  * backend: a new stage resets probability, a midpoint position between
  * neighbours, and closed deals are never late. Returns a new list.
  */
-export function applyMove(deals: Deal[], dealId: number, stage: StageKey, near: Neighbours): Deal[] {
+export function applyMove(
+  deals: Deal[],
+  dealId: number,
+  stage: StageKey,
+  near: Neighbours,
+): Deal[] {
   const moving = deals.find((d) => d.id === dealId);
   if (!moving) return deals;
   const position = (id: number | null) => deals.find((d) => d.id === id)?.position ?? null;
   const above = position(near.before_id);
   const below = position(near.after_id);
-  const columnPositions = deals.filter((d) => d.stage === stage && d.id !== dealId).map((d) => d.position);
+  const columnPositions = deals
+    .filter((d) => d.stage === stage && d.id !== dealId)
+    .map((d) => d.position);
   let newPosition: number;
   if (above !== null && below !== null) newPosition = (above + below) / 2;
   else if (above !== null) newPosition = above + 1;
@@ -76,5 +83,8 @@ export function applyMove(deals: Deal[], dealId: number, stage: StageKey, near: 
 export function matchesSearch(deal: Deal, search: string): boolean {
   const text = search.trim().toLowerCase();
   if (!text) return true;
-  return deal.name.toLowerCase().includes(text) || (deal.organization_name ?? "").toLowerCase().includes(text);
+  return (
+    deal.name.toLowerCase().includes(text) ||
+    (deal.organization_name ?? "").toLowerCase().includes(text)
+  );
 }

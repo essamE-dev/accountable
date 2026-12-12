@@ -17,8 +17,12 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
               <div className="recent-main">
                 <span className="recent-text">{entry.description}</span>
                 <span className="recent-links">
-                  {entry.deal_id ? <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link> : null}
-                  {entry.contact_id ? <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link> : null}
+                  {entry.deal_id ? (
+                    <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
+                  ) : null}
+                  {entry.contact_id ? (
+                    <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
+                  ) : null}
                 </span>
               </div>
               <span className="when">{formatDayMonthTime(entry.occurred_at)}</span>

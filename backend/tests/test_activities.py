@@ -36,17 +36,33 @@ def test_marking_a_follow_up_done_and_undoing_it(client, make):
 
 
 def test_stage_change_activities_cannot_be_created_edited_or_deleted(client, make):
-    _, contact, deal = make.world()
+    _, _contact, deal = make.world()
     refused = client.post(
         "/api/activities",
-        json={"type": "stage_change", "description": "x", "occurred_at": "2026-12-08T10:00:00", "deal_id": deal["id"]},
+        json={
+            "type": "stage_change",
+            "description": "x",
+            "occurred_at": "2026-12-08T10:00:00",
+            "deal_id": deal["id"],
+        },
     )
     assert refused.status_code == 422
     assert "type" in refused.json()["errors"]
 
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "before_id": None, "after_id": None})
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "qualified", "before_id": None, "after_id": None},
+    )
     entry = client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]
-    body = {"type": "note", "description": "edited", "occurred_at": "2026-12-08T10:00:00", "deal_id": deal["id"]}
+    body = {
+        "type": "note",
+        "description": "edited",
+        "occurred_at": "2026-12-08T10:00:00",
+        "deal_id": deal["id"],
+    }
     assert client.put(f"/api/activities/{entry['id']}", json=body).status_code == 400
     assert client.delete(f"/api/activities/{entry['id']}").status_code == 400
-    assert client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]["description"] == "Moved from New to Qualified"
+    assert (
+        client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]["description"]
+        == "Moved from New to Qualified"
+    )

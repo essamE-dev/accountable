@@ -11,7 +11,12 @@ import { Money } from "@/shared/ui/Money";
 import { OrganizationFormDrawer } from "./OrganizationFormDrawer";
 
 const columns: Column<Organization>[] = [
-  { id: "name", header: "Name", value: (o) => o.name, cell: (o) => <span className="name">{o.name}</span> },
+  {
+    id: "name",
+    header: "Name",
+    value: (o) => o.name,
+    cell: (o) => <span className="name">{o.name}</span>,
+  },
   { id: "industry", header: "Industry", value: (o) => o.industry },
   {
     id: "website",
@@ -24,9 +29,27 @@ const columns: Column<Organization>[] = [
         </a>
       ) : null,
   },
-  { id: "contacts", header: "Contacts", value: (o) => o.contact_count, align: "right", cell: (o) => <span className="mono">{o.contact_count}</span> },
-  { id: "open_deals", header: "Open deals", value: (o) => o.open_deal_count, align: "right", cell: (o) => <span className="mono">{o.open_deal_count}</span> },
-  { id: "open_value", header: "Open value", value: (o) => o.open_value, align: "right", cell: (o) => <Money value={o.open_value} /> },
+  {
+    id: "contacts",
+    header: "Contacts",
+    value: (o) => o.contact_count,
+    align: "right",
+    cell: (o) => <span className="mono">{o.contact_count}</span>,
+  },
+  {
+    id: "open_deals",
+    header: "Open deals",
+    value: (o) => o.open_deal_count,
+    align: "right",
+    cell: (o) => <span className="mono">{o.open_deal_count}</span>,
+  },
+  {
+    id: "open_value",
+    header: "Open value",
+    value: (o) => o.open_value,
+    align: "right",
+    cell: (o) => <Money value={o.open_value} />,
+  },
 ];
 
 export function OrganizationsPage() {
@@ -59,9 +82,18 @@ export function OrganizationsPage() {
         />
       ) : null}
       {editing ? (
-        <OrganizationFormDrawer initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />
+        <OrganizationFormDrawer
+          initial={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+        />
       ) : null}
-      {deleting ? <DeleteFlow request={deleting} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} /> : null}
+      {deleting ? (
+        <DeleteFlow
+          request={deleting}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
+      ) : null}
     </>
   );
 }

@@ -14,7 +14,9 @@ export function CardBody({ deal }: { deal: Deal }) {
   return (
     <>
       <div className="card-name">{deal.name}</div>
-      <div className="card-org">{deal.organization_name ?? <OrphanLabel>No organization</OrphanLabel>}</div>
+      <div className="card-org">
+        {deal.organization_name ?? <OrphanLabel>No organization</OrphanLabel>}
+      </div>
       <div className="card-figures">
         <Money value={deal.value} className="card-value" />
         {stageOf(deal.stage).open ? <span className="card-meta">{deal.probability}%</span> : null}
@@ -31,7 +33,9 @@ export function CardBody({ deal }: { deal: Deal }) {
 
 export function DealCard({ deal }: { deal: Deal }) {
   const navigate = useNavigate();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+  });
   const style = { transform: CSS.Translate.toString(transform), transition };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -48,6 +52,9 @@ export function DealCard({ deal }: { deal: Deal }) {
       {...attributes}
       {...listeners}
       onKeyDown={onKeyDown}
+      // The same role and tab stop dnd-kit gives it, written here so the linter can see them.
+      role="button"
+      tabIndex={0}
       aria-roledescription="deal card"
       aria-label={`${deal.name}, ${deal.organization_name ?? "no organization"}`}
       onClick={() => navigate(`/deals/${deal.id}`)}

@@ -1,12 +1,44 @@
 import { describe, expect, it } from "vitest";
 import { deal } from "@/test/fixtures";
-import { applyMove, boardTotals, columnTotals, groupByStage, matchesSearch, neighbours } from "./pipeline";
+import {
+  applyMove,
+  boardTotals,
+  columnTotals,
+  groupByStage,
+  matchesSearch,
+  neighbours,
+} from "./pipeline";
 
 const deals = [
-  deal(1, "Alpha", { stage: "new", value: 10000, probability: 10, expected_value: 1000, position: 1 }),
-  deal(2, "Bravo", { stage: "new", value: 5000, probability: 10, expected_value: 500, position: 2, is_late: true }),
-  deal(3, "Charlie", { stage: "proposal", value: 20000, probability: 50, expected_value: 10000, position: 1 }),
-  deal(4, "Delta", { stage: "won", value: 40000, probability: 100, expected_value: 40000, position: 1 }),
+  deal(1, "Alpha", {
+    stage: "new",
+    value: 10000,
+    probability: 10,
+    expected_value: 1000,
+    position: 1,
+  }),
+  deal(2, "Bravo", {
+    stage: "new",
+    value: 5000,
+    probability: 10,
+    expected_value: 500,
+    position: 2,
+    is_late: true,
+  }),
+  deal(3, "Charlie", {
+    stage: "proposal",
+    value: 20000,
+    probability: 50,
+    expected_value: 10000,
+    position: 1,
+  }),
+  deal(4, "Delta", {
+    stage: "won",
+    value: 40000,
+    probability: 100,
+    expected_value: 40000,
+    position: 1,
+  }),
 ];
 
 describe("totals", () => {
@@ -16,7 +48,12 @@ describe("totals", () => {
   });
 
   it("adds up the open part of the board", () => {
-    expect(boardTotals(deals)).toEqual({ openDeals: 3, openValue: 35000, expected: 11500, late: 1 });
+    expect(boardTotals(deals)).toEqual({
+      openDeals: 3,
+      openValue: 35000,
+      expected: 11500,
+      late: 1,
+    });
   });
 });
 
@@ -62,7 +99,9 @@ describe("applyMove (the optimistic update)", () => {
   });
 
   it("keeps a hand-set probability when the card stays in its column", () => {
-    const custom = deals.map((d) => (d.id === 1 ? { ...d, probability: 15, expected_value: 1500 } : d));
+    const custom = deals.map((d) =>
+      d.id === 1 ? { ...d, probability: 15, expected_value: 1500 } : d,
+    );
     const moved = applyMove(custom, 1, "new", { before_id: 2, after_id: null });
     expect(moved.find((d) => d.id === 1)!.probability).toBe(15);
     expect(groupByStage(moved).new).toEqual([2, 1]);

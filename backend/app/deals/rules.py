@@ -13,7 +13,14 @@ STAGE_NAMES = {
     "won": "Won",
     "lost": "Lost",
 }
-DEFAULT_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+DEFAULT_PROBABILITY = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 
 
 def default_probability(stage: str) -> int:

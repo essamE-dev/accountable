@@ -6,8 +6,12 @@ import type { Contact, ContactPage } from "@/shared/api/types";
 import type { toContactBody } from "./schema";
 
 export function useContactPage(id: number) {
-  return useQuery({ queryKey: keys.contact(id), queryFn: () => api.get<ContactPage>(`/contacts/${id}`) });
+  return useQuery({
+    queryKey: keys.contact(id),
+    queryFn: () => api.get<ContactPage>(`/contacts/${id}`),
+  });
 }
 
-export const useSaveContact = () => useSaveRecord<ReturnType<typeof toContactBody>, Contact>("/contacts");
+export const useSaveContact = () =>
+  useSaveRecord<ReturnType<typeof toContactBody>, Contact>("/contacts");
 export const useDeleteContact = () => useDeleteRecord("/contacts");

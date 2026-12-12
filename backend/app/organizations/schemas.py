@@ -13,7 +13,12 @@ def normalise_website(value: str | None) -> str | None:
         value = f"https://{value}"
     parts = urlsplit(value)
     host = parts.hostname or ""
-    if parts.scheme not in ("http", "https") or "." not in host or " " in value or host.startswith("."):
+    if (
+        parts.scheme not in ("http", "https")
+        or "." not in host
+        or " " in value
+        or host.startswith(".")
+    ):
         raise ValueError("invalid website")
     return value
 

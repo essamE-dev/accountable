@@ -42,7 +42,9 @@ def test_money_is_stored_as_cents(client, make):
     org, contact, _ = make.world()
     deal = make.deal(org["id"], contact["id"], value=0.1 + 0.2)
     with db.get_engine().connect() as conn:
-        cents = conn.execute(select(tables.deals.c.value_cents).where(tables.deals.c.id == deal["id"])).scalar_one()
+        cents = conn.execute(
+            select(tables.deals.c.value_cents).where(tables.deals.c.id == deal["id"])
+        ).scalar_one()
     assert cents == 30
     assert deal["value"] == 0.3
 
@@ -63,8 +65,13 @@ def test_deal_list_includes_names_and_is_late(client, make):
 
 def test_deal_timeline_is_newest_first_and_includes_stage_changes(client, make):
     _, _, deal = make.world()
-    make.activity(deal_id=deal["id"], description="Old note", type="note", occurred_at="2026-11-01T09:00:00")
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "proposal", "before_id": None, "after_id": None})
+    make.activity(
+        deal_id=deal["id"], description="Old note", type="note", occurred_at="2026-11-01T09:00:00"
+    )
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "proposal", "before_id": None, "after_id": None},
+    )
 
     timeline = client.get(f"/api/deals/{deal['id']}").json()["timeline"]
     assert [e["type"] for e in timeline] == ["stage_change", "note"]

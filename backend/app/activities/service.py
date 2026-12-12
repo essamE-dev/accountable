@@ -38,9 +38,15 @@ def entries_query():
     )
 
 
-def timeline(conn: Connection, condition: ColumnElement[bool], limit: int | None = None) -> list[dict[str, Any]]:
+def timeline(
+    conn: Connection, condition: ColumnElement[bool], limit: int | None = None
+) -> list[dict[str, Any]]:
     """Activities matching condition, newest first."""
-    query = entries_query().where(condition).order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+    query = (
+        entries_query()
+        .where(condition)
+        .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
+    )
     if limit is not None:
         query = query.limit(limit)
     return [dict(row) for row in conn.execute(query).mappings()]
@@ -58,7 +64,9 @@ def organization_timeline(conn: Connection, organization_id: int) -> list[dict[s
     """One timeline across the organization's contacts and deals, with no duplicates."""
     org_contacts = select(contacts.c.id).where(contacts.c.organization_id == organization_id)
     org_deals = select(deals.c.id).where(deals.c.organization_id == organization_id)
-    return timeline(conn, or_(activities.c.contact_id.in_(org_contacts), activities.c.deal_id.in_(org_deals)))
+    return timeline(
+        conn, or_(activities.c.contact_id.in_(org_contacts), activities.c.deal_id.in_(org_deals))
+    )
 
 
 def get_entry(conn: Connection, activity_id: int) -> dict[str, Any]:
@@ -70,7 +78,9 @@ def get_entry(conn: Connection, activity_id: int) -> dict[str, Any]:
 
 def _refuse_stage_change(entry: dict[str, Any]) -> None:
     if entry["type"] == "stage_change":
-        raise HTTPException(status_code=400, detail="Stage changes are added automatically and can't be changed")
+        raise HTTPException(
+            status_code=400, detail="Stage changes are added automatically and can't be changed"
+        )
 
 
 def _check_links(conn: Connection, data: ActivityIn) -> None:
@@ -82,14 +92,20 @@ def _check_links(conn: Connection, data: ActivityIn) -> None:
 
 def create_activity(conn: Connection, data: ActivityIn) -> dict[str, Any]:
     _check_links(conn, data)
-    new_id = conn.execute(insert(activities).values(**data.model_dump(), follow_up_done=False)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(activities)
+        .values(**data.model_dump(), follow_up_done=False)
+        .returning(activities.c.id)
+    ).scalar_one()
     return get_entry(conn, new_id)
 
 
 def update_activity(conn: Connection, activity_id: int, data: ActivityIn) -> dict[str, Any]:
     _refuse_stage_change(get_entry(conn, activity_id))
     _check_links(conn, data)
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(**data.model_dump()))
+    conn.execute(
+        update(activities).where(activities.c.id == activity_id).values(**data.model_dump())
+    )
     return get_entry(conn, activity_id)
 
 
@@ -101,7 +117,9 @@ def delete_activity(conn: Connection, activity_id: int) -> None:
 def set_follow_up_done(conn: Connection, activity_id: int, done: bool) -> dict[str, Any]:
     entry = get_entry(conn, activity_id)
     _refuse_stage_change(entry)
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(follow_up_done=done))
+    conn.execute(
+        update(activities).where(activities.c.id == activity_id).values(follow_up_done=done)
+    )
     return get_entry(conn, activity_id)
 
 

@@ -27,7 +27,11 @@ export function DashboardPage() {
         sub={formatLongDate(new Date())}
         actions={
           <>
-            <Button variant="ghost" icon={<NotebookPen size={16} />} onClick={() => setOpen("activity")}>
+            <Button
+              variant="ghost"
+              icon={<NotebookPen size={16} />}
+              onClick={() => setOpen("activity")}
+            >
               Log activity
             </Button>
             <Button icon={<Plus size={16} />} onClick={() => setOpen("deal")}>
@@ -45,7 +49,8 @@ export function DashboardPage() {
               value={<Money value={data.tiles.open_value} />}
               detail={
                 <>
-                  {data.tiles.open_deals} open deals, <span className="late-text">{data.tiles.late_deals} late</span>
+                  {data.tiles.open_deals} open deals,{" "}
+                  <span className="late-text">{data.tiles.late_deals} late</span>
                 </>
               }
             />

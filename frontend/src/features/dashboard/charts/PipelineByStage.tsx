@@ -35,8 +35,14 @@ export function PipelineByStage({ stages }: { stages: Dashboard["pipeline_by_sta
                   {row.name} <small className="muted">{row.count}</small>
                 </span>
                 <span className="stage-bar-track" aria-hidden="true">
-                  <span className="stage-bar-value" style={{ width: `${row.valueWidth}%`, background: stage.fill }} />
-                  <span className="stage-bar-expected" style={{ width: `${row.expectedWidth}%`, background: stage.fill }} />
+                  <span
+                    className="stage-bar-value"
+                    style={{ width: `${row.valueWidth}%`, background: stage.fill }}
+                  />
+                  <span
+                    className="stage-bar-expected"
+                    style={{ width: `${row.expectedWidth}%`, background: stage.fill }}
+                  />
                 </span>
                 <span className="stage-bar-figures">
                   <Money value={row.expected} className="strong" />

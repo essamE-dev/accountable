@@ -1,0 +1,11 @@
+# Gitleaks' default rules, for the repo's files and its git history.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env holds local secrets on purpose. Installed dependencies aren't the repo's own files."
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''^\.venv/''',
+]

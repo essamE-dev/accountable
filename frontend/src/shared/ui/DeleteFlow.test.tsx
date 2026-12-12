@@ -11,7 +11,11 @@ describe("DeleteFlow", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
-        <DeleteFlow request={{ kind: "organization", id: 1, name: "Acme Ltd" }} onDone={() => {}} onCancel={() => {}} />
+        <DeleteFlow
+          request={{ kind: "organization", id: 1, name: "Acme Ltd" }}
+          onDone={() => {}}
+          onCancel={() => {}}
+        />
       </QueryClientProvider>,
     );
     const dialog = await screen.findByRole("alertdialog", { name: "Delete organization" });

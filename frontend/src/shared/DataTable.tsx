@@ -83,7 +83,9 @@ export function DataTable<T extends RowData>({
     const first = rows[0];
     return new Set(
       columns
-        .filter((col) => col.searchable ?? (first === undefined || typeof col.value(first) !== "number"))
+        .filter(
+          (col) => col.searchable ?? (first === undefined || typeof col.value(first) !== "number"),
+        )
         .map((col) => col.id),
     );
   }, [columns, rows]);
@@ -93,7 +95,8 @@ export function DataTable<T extends RowData>({
     columns: tableColumns,
     data: rows,
     state: { globalFilter: search },
-    onGlobalFilterChange: (updater) => setSearch((old) => (typeof updater === "function" ? updater(old) : updater)),
+    onGlobalFilterChange: (updater) =>
+      setSearch((old) => (typeof updater === "function" ? updater(old) : updater)),
     globalFilterFn: "includesString",
     getColumnCanGlobalFilter: (column) => searchable.has(column.id),
     sortDescFirst: false,
@@ -126,9 +129,19 @@ export function DataTable<T extends RowData>({
                     <th
                       key={header.id}
                       className={col?.align === "right" ? "right" : undefined}
-                      aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                      aria-sort={
+                        sorted === "asc"
+                          ? "ascending"
+                          : sorted === "desc"
+                            ? "descending"
+                            : undefined
+                      }
                     >
-                      <button type="button" className="sort-btn" onClick={header.column.getToggleSortingHandler()}>
+                      <button
+                        type="button"
+                        className="sort-btn"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
                         {col?.header}
                         {sorted === "asc" ? <ArrowUp size={13} aria-hidden="true" /> : null}
                         {sorted === "desc" ? <ArrowDown size={13} aria-hidden="true" /> : null}
@@ -148,7 +161,11 @@ export function DataTable<T extends RowData>({
             {visible.map((row) => {
               const label = rowLabel?.(row.original) ?? one;
               return (
-                <tr key={row.id} className={onOpen ? "clickable" : undefined} onClick={() => onOpen?.(row.original)}>
+                <tr
+                  key={row.id}
+                  className={onOpen ? "clickable" : undefined}
+                  onClick={() => onOpen?.(row.original)}
+                >
                   {row.getAllCells().map((cell) => {
                     const col = byId.get(cell.column.id)!;
                     return (
@@ -160,7 +177,12 @@ export function DataTable<T extends RowData>({
                   {hasActions ? (
                     <td className="actions-col" onClick={(e) => e.stopPropagation()}>
                       {onEdit ? (
-                        <button type="button" className="icon-btn" aria-label={`Edit ${label}`} onClick={() => onEdit(row.original)}>
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          aria-label={`Edit ${label}`}
+                          onClick={() => onEdit(row.original)}
+                        >
                           <Pencil size={15} />
                         </button>
                       ) : null}

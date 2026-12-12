@@ -30,10 +30,19 @@ export function WonLostBars({ months }: { months: DashboardMonth[] }) {
       {empty ? <ChartEmpty>No deals closed in the last 12 months yet.</ChartEmpty> : null}
       <div className="chart-box" aria-hidden={empty}>
         <ResponsiveContainer width="100%" height={250}>
-          <BarChart data={points} margin={{ top: 12, right: 4, bottom: 0, left: -20 }} barCategoryGap="22%">
+          <BarChart
+            data={points}
+            margin={{ top: 12, right: 4, bottom: 0, left: -20 }}
+            barCategoryGap="22%"
+          >
             <CartesianGrid vertical={false} stroke="#EDF1F2" />
             <XAxis dataKey="label" interval={0} tickLine={false} axisLine={false} tick={AXIS} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ ...AXIS, fontFamily: "var(--mono)" }} />
+            <YAxis
+              allowDecimals={false}
+              tickLine={false}
+              axisLine={false}
+              tick={{ ...AXIS, fontFamily: "var(--mono)" }}
+            />
             <Tooltip
               cursor={{ fill: "rgba(7, 59, 76, 0.05)" }}
               content={({ active, payload }) => {
@@ -51,7 +60,13 @@ export function WonLostBars({ months }: { months: DashboardMonth[] }) {
               }}
             />
             <Bar dataKey="won" stackId="closed" fill={WON} isAnimationActive={false} />
-            <Bar dataKey="lost" stackId="closed" fill={LOST} radius={[5, 5, 0, 0]} isAnimationActive={false} />
+            <Bar
+              dataKey="lost"
+              stackId="closed"
+              fill={LOST}
+              radius={[5, 5, 0, 0]}
+              isAnimationActive={false}
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

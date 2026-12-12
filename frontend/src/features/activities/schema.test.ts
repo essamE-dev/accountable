@@ -14,7 +14,14 @@ const valid = {
 
 describe("activity schema", () => {
   it("gives the backend's message for each missing field", () => {
-    const empty = { type: "", description: "", occurred_at: "", contact_id: "4", deal_id: "", follow_up_date: "" };
+    const empty = {
+      type: "",
+      description: "",
+      occurred_at: "",
+      contact_id: "4",
+      deal_id: "",
+      follow_up_date: "",
+    };
     expect(schemaErrors(activitySchema, empty)).toEqual({
       type: MESSAGES.type,
       description: MESSAGES.description,
@@ -23,7 +30,9 @@ describe("activity schema", () => {
   });
 
   it("needs a contact or a deal", () => {
-    expect(schemaErrors(activitySchema, { ...valid, contact_id: "" })).toEqual({ contact_id: MESSAGES.contact_or_deal });
+    expect(schemaErrors(activitySchema, { ...valid, contact_id: "" })).toEqual({
+      contact_id: MESSAGES.contact_or_deal,
+    });
     expect(schemaErrors(activitySchema, { ...valid, contact_id: "", deal_id: "9" })).toEqual({});
   });
 

@@ -1,6 +1,11 @@
 import { Search, X } from "lucide-react";
 
-type Props = { value: string; onChange: (value: string) => void; placeholder: string; label?: string };
+type Props = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  label?: string;
+};
 
 export function SearchBox({ value, onChange, placeholder, label }: Props) {
   return (
@@ -14,7 +19,12 @@ export function SearchBox({ value, onChange, placeholder, label }: Props) {
         onChange={(e) => onChange(e.target.value)}
       />
       {value ? (
-        <button type="button" className="search-clear" aria-label="Clear search" onClick={() => onChange("")}>
+        <button
+          type="button"
+          className="search-clear"
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+        >
           <X size={14} />
         </button>
       ) : null}

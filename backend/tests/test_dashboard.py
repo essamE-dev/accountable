@@ -11,7 +11,9 @@ def dashboard(client):
 
 
 def move(client, deal_id, stage):
-    response = client.patch(f"/api/deals/{deal_id}/move", json={"stage": stage, "before_id": None, "after_id": None})
+    response = client.patch(
+        f"/api/deals/{deal_id}/move", json={"stage": stage, "before_id": None, "after_id": None}
+    )
     assert response.status_code == 200
 
 
@@ -19,12 +21,22 @@ def small_dataset(make):
     org, contact, _ = make.world()  # the world deal: new, $12,500, closes 31 Jan 2027
     o, c = org["id"], contact["id"]
     deals = {
-        "late": make.deal(o, c, name="Late", stage="proposal", value=20000, close_date="2026-12-01"),
+        "late": make.deal(
+            o, c, name="Late", stage="proposal", value=20000, close_date="2026-12-01"
+        ),
         "neg": make.deal(o, c, name="Neg", stage="negotiation", value=40000, probability=60),
-        "won_dec": make.deal(o, c, name="Won Dec", stage="won", value=30000, close_date="2026-12-03"),
-        "won_mar": make.deal(o, c, name="Won Mar", stage="won", value=5000, close_date="2026-03-15"),
-        "lost_jun": make.deal(o, c, name="Lost Jun", stage="lost", value=8000, close_date="2026-06-10"),
-        "won_old": make.deal(o, c, name="Won old", stage="won", value=50000, close_date="2025-11-20"),
+        "won_dec": make.deal(
+            o, c, name="Won Dec", stage="won", value=30000, close_date="2026-12-03"
+        ),
+        "won_mar": make.deal(
+            o, c, name="Won Mar", stage="won", value=5000, close_date="2026-03-15"
+        ),
+        "lost_jun": make.deal(
+            o, c, name="Lost Jun", stage="lost", value=8000, close_date="2026-06-10"
+        ),
+        "won_old": make.deal(
+            o, c, name="Won old", stage="won", value=50000, close_date="2025-11-20"
+        ),
     }
     return org, contact, deals
 
@@ -50,7 +62,12 @@ def test_monthly_series_has_12_months_ending_this_month(client, make):
     months = dashboard(client)["months"]
     assert [m["month"] for m in months] == [f"2026-{n:02d}" for n in range(1, 13)]
     by_month = {m["month"]: m for m in months}
-    assert by_month["2026-12"] == {**by_month["2026-12"], "won_value": 30000.0, "won_count": 1, "lost_count": 0}
+    assert by_month["2026-12"] == {
+        **by_month["2026-12"],
+        "won_value": 30000.0,
+        "won_count": 1,
+        "lost_count": 0,
+    }
     assert by_month["2026-03"]["won_value"] == 5000.0
     assert by_month["2026-06"]["lost_count"] == 1
     assert sum(m["won_count"] for m in months) == 2
@@ -87,7 +104,13 @@ def test_funnel_counts_each_deal_up_to_the_furthest_stage_it_reached(client, mak
     clock.fix(FIXED_NOW)
 
     funnel = dashboard(client)["funnel"]
-    assert [step["stage"] for step in funnel] == ["new", "qualified", "proposal", "negotiation", "won"]
+    assert [step["stage"] for step in funnel] == [
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+    ]
     assert [step["deals"] for step in funnel] == [4, 3, 3, 2, 1]
     assert [step["value"] for step in funnel] == [19500.0, 7000.0, 7000.0, 3000.0, 2000.0]
 
@@ -112,16 +135,26 @@ def test_follow_ups_split_into_overdue_and_upcoming_without_done_ones(client, ma
 def test_recent_activity_is_the_latest_10_newest_first_with_stage_changes(client, make):
     _, contact, deal = make.world()
     for day in range(1, 13):
-        make.activity(contact_id=contact["id"], description=f"Day {day}", occurred_at=f"2026-12-{day:02d}T08:00:00")
+        make.activity(
+            contact_id=contact["id"],
+            description=f"Day {day}",
+            occurred_at=f"2026-12-{day:02d}T08:00:00",
+        )
     move(client, deal["id"], "qualified")  # happens now, 9 Dec 10:00
 
     recent = dashboard(client)["recent_activity"]
     assert len(recent) == 10
-    assert [r["description"] for r in recent[:5]] == ["Day 12", "Day 11", "Day 10", "Moved from New to Qualified", "Day 9"]
+    assert [r["description"] for r in recent[:5]] == [
+        "Day 12",
+        "Day 11",
+        "Day 10",
+        "Moved from New to Qualified",
+        "Day 9",
+    ]
 
 
 def test_marking_won_or_adding_a_follow_up_changes_the_response_straight_away(client, make):
-    org, contact, deal = make.world()
+    _org, contact, deal = make.world()
     before = dashboard(client)
     assert before["tiles"]["deals_won"] == 0
     move(client, deal["id"], "won")

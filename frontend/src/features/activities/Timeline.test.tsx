@@ -54,14 +54,22 @@ describe("Timeline", () => {
     const stage = screen.getAllByRole("listitem")[1];
     expect(stage).toHaveClass("stage-line");
     expect(within(stage).queryByRole("button")).toBeNull();
-    expect(within(screen.getAllByRole("listitem")[0]).getByRole("button", { name: "Edit activity" })).toBeInTheDocument();
+    expect(
+      within(screen.getAllByRole("listitem")[0]).getByRole("button", { name: "Edit activity" }),
+    ).toBeInTheDocument();
   });
 
   it("links each entry to its contact and deal", () => {
     renderTimeline();
     const first = screen.getAllByRole("listitem")[0];
-    expect(within(first).getByRole("link", { name: "Dana Whitfield" })).toHaveAttribute("href", "/contacts/2");
-    expect(within(first).getByRole("link", { name: "Multi-site licence" })).toHaveAttribute("href", "/deals/7");
+    expect(within(first).getByRole("link", { name: "Dana Whitfield" })).toHaveAttribute(
+      "href",
+      "/contacts/2",
+    );
+    expect(within(first).getByRole("link", { name: "Multi-site licence" })).toHaveAttribute(
+      "href",
+      "/deals/7",
+    );
   });
 
   it("has a Done checkbox for follow-ups", async () => {

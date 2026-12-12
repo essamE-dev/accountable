@@ -30,7 +30,12 @@ export function RecordLayout({ title, kind, back, details, onEdit, onDelete, chi
               <Button variant="plain" small icon={<Pencil size={14} />} onClick={onEdit}>
                 Edit {kind}
               </Button>
-              <button type="button" className="icon-btn danger" aria-label={`Delete ${kind}`} onClick={onDelete}>
+              <button
+                type="button"
+                className="icon-btn danger"
+                aria-label={`Delete ${kind}`}
+                onClick={onDelete}
+              >
                 <Trash2 size={15} />
               </button>
             </span>
@@ -56,7 +61,15 @@ export function DetailList({ items }: { items: [string, ReactNode][] }) {
   );
 }
 
-export function LinkedPanel({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+export function LinkedPanel({
+  title,
+  count,
+  children,
+}: {
+  title: string;
+  count: number;
+  children: ReactNode;
+}) {
   const id = `panel-${title.toLowerCase().replace(/\s+/g, "-")}`;
   return (
     <section className="panel" aria-labelledby={id}>

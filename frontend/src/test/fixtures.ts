@@ -12,7 +12,12 @@ export const org = (id: number, name: string, industry: string | null = null): O
   open_value: 0,
 });
 
-export const contact = (id: number, name: string, organization_id: number | null, organization_name: string | null = null): Contact => ({
+export const contact = (
+  id: number,
+  name: string,
+  organization_id: number | null,
+  organization_name: string | null = null,
+): Contact => ({
   id,
   name,
   email: `${name.split(" ")[0].toLowerCase()}@example.com`,
@@ -39,7 +44,6 @@ export const deal = (id: number, name: string, fields: Partial<Deal> = {}): Deal
   is_late: false,
   ...fields,
 });
-
 
 export const entry = (id: number, fields: Partial<TimelineEntry> = {}): TimelineEntry => ({
   id,

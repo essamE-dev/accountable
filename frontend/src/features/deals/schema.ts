@@ -11,10 +11,14 @@ export const dealSchema = z.object({
   organization_id: requiredText(MESSAGES.organization_id),
   contact_id: requiredText(MESSAGES.contact_id),
   stage: z.string().refine((v) => STAGE_KEYS.includes(v), { error: MESSAGES.stage }),
-  value: z.string().refine((v) => parseMoney(v) >= 0 && parseMoney(v) <= MAX_VALUE, { error: MESSAGES.value }),
+  value: z
+    .string()
+    .refine((v) => parseMoney(v) >= 0 && parseMoney(v) <= MAX_VALUE, { error: MESSAGES.value }),
   probability: z
     .string()
-    .refine((v) => v.trim() === "" || (/^\d+$/.test(v.trim()) && Number(v) <= 100), { error: MESSAGES.probability }),
+    .refine((v) => v.trim() === "" || (/^\d+$/.test(v.trim()) && Number(v) <= 100), {
+      error: MESSAGES.probability,
+    }),
   close_date: requiredText(MESSAGES.close_date),
 });
 

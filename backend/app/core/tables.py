@@ -22,7 +22,9 @@ metadata = MetaData()
 def _timestamps() -> list[Column]:
     return [
         Column("created_at", DateTime, nullable=False, default=clock.utc_now),
-        Column("updated_at", DateTime, nullable=False, default=clock.utc_now, onupdate=clock.utc_now),
+        Column(
+            "updated_at", DateTime, nullable=False, default=clock.utc_now, onupdate=clock.utc_now
+        ),
     ]
 
 
@@ -45,7 +47,9 @@ contacts = Table(
     Column("email", String, nullable=False),
     Column("phone", String),
     Column("job_title", String),
-    Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True
+    ),
     Column("status", String, nullable=False),
     *_timestamps(),
 )
@@ -55,7 +59,9 @@ deals = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("name", String, nullable=False),
-    Column("organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True),
+    Column(
+        "organization_id", Integer, ForeignKey("organizations.id", ondelete="SET NULL"), index=True
+    ),
     Column("contact_id", Integer, ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
     Column("stage", String, nullable=False),
     Column("value_cents", Integer, nullable=False),

@@ -1,3 +1,4 @@
+import itertools
 from collections import Counter
 from datetime import date
 
@@ -15,7 +16,9 @@ def snapshot():
     """Every row of every table, in id order."""
     with db.get_engine().connect() as conn:
         return {
-            table.name: [dict(row) for row in conn.execute(select(table).order_by(table.c.id)).mappings()]
+            table.name: [
+                dict(row) for row in conn.execute(select(table).order_by(table.c.id)).mappings()
+            ]
             for table in tables.ALL_TABLES
         }
 
@@ -39,17 +42,30 @@ def test_counts_match_the_spec():
 def test_mix_covers_every_status_stage_month_and_follow_up_kind():
     reset_to_sample_data()
     data = snapshot()
-    assert Counter(c["status"] for c in data["contacts"]) == {"lead": 15, "qualified": 10, "customer": 15}
+    assert Counter(c["status"] for c in data["contacts"]) == {
+        "lead": 15,
+        "qualified": 10,
+        "customer": 15,
+    }
     stages = Counter(d["stage"] for d in data["deals"])
     assert set(stages) == set(STAGES)
     for stage in ("new", "qualified", "proposal", "negotiation"):
         assert 3 <= stages[stage] <= 5
 
-    late = [d for d in data["deals"] if d["stage"] not in ("won", "lost") and d["close_date"] < TODAY]
+    late = [
+        d for d in data["deals"] if d["stage"] not in ("won", "lost") and d["close_date"] < TODAY
+    ]
     assert len(late) >= 3
 
-    closed_months = {(d["close_date"].year, d["close_date"].month) for d in data["deals"] if d["stage"] in ("won", "lost")}
-    last_12 = {((TODAY.year * 12 + TODAY.month - 1 - i) // 12, (TODAY.month - 1 - i) % 12 + 1) for i in range(12)}
+    closed_months = {
+        (d["close_date"].year, d["close_date"].month)
+        for d in data["deals"]
+        if d["stage"] in ("won", "lost")
+    }
+    last_12 = {
+        ((TODAY.year * 12 + TODAY.month - 1 - i) // 12, (TODAY.month - 1 - i) % 12 + 1)
+        for i in range(12)
+    }
     assert last_12 <= closed_months
     assert all(d["close_date"] <= TODAY for d in data["deals"] if d["stage"] in ("won", "lost"))
 
@@ -77,14 +93,17 @@ def test_every_deal_history_is_in_stage_order_and_ends_at_its_current_stage():
     data = snapshot()
     changes = [a for a in data["activities"] if a["type"] == "stage_change"]
     for deal in data["deals"]:
-        history = sorted((a for a in changes if a["deal_id"] == deal["id"]), key=lambda a: (a["occurred_at"], a["id"]))
+        history = sorted(
+            (a for a in changes if a["deal_id"] == deal["id"]),
+            key=lambda a: (a["occurred_at"], a["id"]),
+        )
         if deal["stage"] == "new":
             assert history == []
             continue
         assert history, deal["name"]
         assert history[0]["from_stage"] == "new"
         assert history[-1]["to_stage"] == deal["stage"]
-        for earlier, later in zip(history, history[1:]):
+        for earlier, later in itertools.pairwise(history):
             assert earlier["to_stage"] == later["from_stage"]
             assert earlier["occurred_at"] <= later["occurred_at"]
         reached = [h["to_stage"] for h in history]
@@ -108,7 +127,9 @@ def test_reset_brings_back_exactly_the_sample_data_without_deleting_the_file():
     with db.get_engine().begin() as conn:
         conn.execute(insert(tables.organizations).values(name="Extra Ltd"))
         conn.execute(tables.deals.delete().where(tables.deals.c.id == 1))
-        assert conn.execute(select(func.count()).select_from(tables.organizations)).scalar_one() == 16
+        assert (
+            conn.execute(select(func.count()).select_from(tables.organizations)).scalar_one() == 16
+        )
 
     reset_to_sample_data()
     assert snapshot() == original

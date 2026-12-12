@@ -9,7 +9,14 @@ TODAY = date(2026, 12, 9)
 
 @pytest.mark.parametrize(
     ("stage", "expected"),
-    [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)],
+    [
+        ("new", 10),
+        ("qualified", 25),
+        ("proposal", 50),
+        ("negotiation", 75),
+        ("won", 100),
+        ("lost", 0),
+    ],
 )
 def test_new_deal_takes_its_stage_probability(stage, expected):
     assert rules.default_probability(stage) == expected
@@ -31,12 +38,18 @@ def test_probability_set_by_hand_is_replaced_when_stage_changes():
 
 
 def test_probability_typed_over_after_picking_a_new_stage_is_kept():
-    assert rules.probability_after_save("proposal", "negotiation", stored=50, submitted=60, typed=True) == 60
+    assert (
+        rules.probability_after_save("proposal", "negotiation", stored=50, submitted=60, typed=True)
+        == 60
+    )
 
 
 def test_typed_probability_equal_to_the_old_one_is_kept_on_a_stage_change():
     # Review finding 2: Qualified 25% -> Proposal, then typing 25 again, must save 25.
-    assert rules.probability_after_save("qualified", "proposal", stored=25, submitted=25, typed=True) == 25
+    assert (
+        rules.probability_after_save("qualified", "proposal", stored=25, submitted=25, typed=True)
+        == 25
+    )
 
 
 @pytest.mark.parametrize("stage", ["won", "lost"])
@@ -46,7 +59,9 @@ def test_moving_to_won_or_lost_sets_future_close_date_to_today(stage):
 
 @pytest.mark.parametrize("stage", ["won", "lost"])
 def test_moving_to_won_or_lost_keeps_a_past_close_date(stage):
-    assert rules.close_date_after_save("negotiation", stage, date(2026, 11, 2), TODAY) == date(2026, 11, 2)
+    assert rules.close_date_after_save("negotiation", stage, date(2026, 11, 2), TODAY) == date(
+        2026, 11, 2
+    )
 
 
 def test_close_date_is_left_alone_when_stage_does_not_change():
@@ -75,7 +90,9 @@ def test_deal_moved_from_won_back_to_open_keeps_its_date_and_can_be_late():
 
 
 def test_stage_change_text():
-    assert rules.stage_change_text("proposal", "negotiation") == "Moved from Proposal to Negotiation"
+    assert (
+        rules.stage_change_text("proposal", "negotiation") == "Moved from Proposal to Negotiation"
+    )
 
 
 def test_position_midpoint_between_two_cards():

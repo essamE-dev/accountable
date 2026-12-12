@@ -6,8 +6,12 @@ import type { Organization, OrganizationPage } from "@/shared/api/types";
 import type { toOrganizationBody } from "./schema";
 
 export function useOrganizationPage(id: number) {
-  return useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationPage>(`/organizations/${id}`) });
+  return useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => api.get<OrganizationPage>(`/organizations/${id}`),
+  });
 }
 
-export const useSaveOrganization = () => useSaveRecord<ReturnType<typeof toOrganizationBody>, Organization>("/organizations");
+export const useSaveOrganization = () =>
+  useSaveRecord<ReturnType<typeof toOrganizationBody>, Organization>("/organizations");
 export const useDeleteOrganization = () => useDeleteRecord("/organizations");

@@ -4,7 +4,11 @@ export function dollarsToCents(dollars: number): number {
   return Math.round(Math.round(dollars * 1000) / 10);
 }
 
-const whole = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const whole = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
 const withCents = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",

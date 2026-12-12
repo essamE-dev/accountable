@@ -3,7 +3,13 @@ import { MESSAGES } from "@/shared/lib/messages";
 import { schemaErrors } from "@/shared/lib/validation";
 import { contactSchema, emptyContact, toContactBody } from "./schema";
 
-const valid = { ...emptyContact, name: "Dana", email: "dana@acme.com", organization_id: "3", status: "lead" };
+const valid = {
+  ...emptyContact,
+  name: "Dana",
+  email: "dana@acme.com",
+  organization_id: "3",
+  status: "lead",
+};
 
 describe("contact schema", () => {
   it("gives the backend's message for each missing field", () => {
@@ -16,7 +22,9 @@ describe("contact schema", () => {
   });
 
   it("refuses a bad email", () => {
-    expect(schemaErrors(contactSchema, { ...valid, email: "dana-at-acme" })).toEqual({ email: MESSAGES.email });
+    expect(schemaErrors(contactSchema, { ...valid, email: "dana-at-acme" })).toEqual({
+      email: MESSAGES.email,
+    });
   });
 
   it("accepts a full contact and builds the API body", () => {

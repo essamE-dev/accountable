@@ -41,7 +41,9 @@ def contact_page(conn: Connection, contact_id: int) -> dict[str, Any]:
 
 def create_contact(conn: Connection, data: ContactIn) -> dict[str, Any]:
     require_row(conn, organizations, data.organization_id, "organization_id")
-    new_id = conn.execute(insert(contacts).values(**data.model_dump())).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(contacts).values(**data.model_dump()).returning(contacts.c.id)
+    ).scalar_one()
     return get_contact(conn, new_id)
 
 

@@ -365,7 +365,9 @@ Frontend libraries: React Router (pages), TanStack Query (loading and saving dat
 [CMD-2] Commands, the same on Mac, Linux and Windows:
 
 - [CMD-1] `npm run dev` runs `uv run` for the backend on port 8000 and Vite on port 5173 together (with `concurrently`). Vite forwards `/api` to the backend. Open `http://localhost:5173`.
-- [CMD-1] `npm test` runs pytest, then Vitest, then Playwright, and fails if any fail. It uses its own ports (8001, 5174) and database, so it can run beside `npm run dev`.
+- [CMD-1] `npm test` runs pytest, then Vitest, then Playwright, and fails if any fail or if unit test coverage of the backend or the frontend is below 80%. It uses its own ports (8001, 5174) and database, so it can run beside `npm run dev`.
+- [CMD-1] `npm run check` runs every check and fails if any fails: Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules) and `tsc` for the frontend; `ruff format`, `ruff check` and `ty` for the backend; a cyclomatic complexity of at most 15 per function (ESLint `complexity`, ruff `C901`); gitleaks across the files and git history, allowing the git-ignored `.env`; then `npm test`. `npm run check:quick` runs the same without the end-to-end tests.
+- [CMD-1] `npm run format` fixes the formatting (Prettier for the frontend, `ruff format` for the backend).
 - [CMD-1] `npm run seed` resets the database to the sample data.
 
 [CMD-3] `docs/STATUS.md` has the setup steps (install Node and uv, `npm install`, `npm run dev`).
@@ -373,7 +375,7 @@ Frontend libraries: React Router (pages), TanStack Query (loading and saving dat
 ## 9. Testing
 
 - [TS-1] **Backend (pytest)**: every rule in section 3, with a fresh temporary database per test. Probability on stage change, Won and Lost close dates, `is_late`, stage-change entries, card positions and renumbering, each delete rule including activities on both a contact and a deal, validation messages, the dashboard figures against hand-counted data, and the seed counts.
-- [TS-1] **Frontend (Vitest)**: money and date formatting, the Zod form rules, the optimistic total update on the board, and the funnel and chart data shaping.
+- [TS-1] **Frontend (Vitest)**: money and date formatting, the Zod form rules, the optimistic total update on the board, and the funnel and chart data shaping. Every page is also rendered with a fake API (`frontend/src/test/app.tsx`) to check what it shows and what it sends when adding, editing, deleting, logging activities, ticking follow-ups and moving cards.
 - [TS-1] **End to end (Playwright, installed Chrome)**: starts the backend on its own test database and the frontend, seeds, then walks through each acceptance criterion: land on the dashboard; add, search, sort, edit and delete each record type and see it survive a reload; a refused save with field messages; the delete dialog's wording and result; the contact status filter; drag a card to another column and within a column, reload, and check the stage, probability, place and totals; move a deal to Won; log an activity on a deal naming a contact and see it in both timelines and on the organization's page; mark a follow-up done; and no console errors on any page.
 
 Criterion 8 (a person using it end to end in a real browser and checking each screen by eye) is done by hand, and noted in `docs/STATUS.md`.

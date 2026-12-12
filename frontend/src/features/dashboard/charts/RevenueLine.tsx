@@ -1,4 +1,12 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { DashboardMonth } from "@/shared/api/types";
 import { formatMoney, formatMoneyShort } from "@/shared/lib/money";
 import { Panel } from "@/shared/layout/Panel";
@@ -19,14 +27,31 @@ export function RevenueLine({ months }: { months: DashboardMonth[] }) {
         <ResponsiveContainer width="100%" height={250}>
           <AreaChart data={points} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="#EDF1F2" />
-            <XAxis dataKey="label" interval={0} tickLine={false} axisLine={false} tick={{ ...AXIS, fontFamily: "var(--sans)" }} />
-            <YAxis tickFormatter={(v: number) => formatMoneyShort(v)} tickLine={false} axisLine={false} tick={AXIS} width={52} />
+            <XAxis
+              dataKey="label"
+              interval={0}
+              tickLine={false}
+              axisLine={false}
+              tick={{ ...AXIS, fontFamily: "var(--sans)" }}
+            />
+            <YAxis
+              tickFormatter={(v: number) => formatMoneyShort(v)}
+              tickLine={false}
+              axisLine={false}
+              tick={AXIS}
+              width={52}
+            />
             <Tooltip
               cursor={{ stroke: "rgba(7, 59, 76, 0.2)" }}
               content={({ active, payload }) => {
                 const point = payload?.[0]?.payload as Point | undefined;
                 if (!active || !point) return null;
-                return <ChartTip title={point.title} rows={[{ label: "Won", value: formatMoney(point.value) }]} />;
+                return (
+                  <ChartTip
+                    title={point.title}
+                    rows={[{ label: "Won", value: formatMoney(point.value) }]}
+                  />
+                );
               }}
             />
             <Area

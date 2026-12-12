@@ -12,7 +12,12 @@ import { type DeleteRequest, DeleteFlow } from "@/shared/ui/DeleteFlow";
 import { ContactFormDrawer } from "./ContactFormDrawer";
 
 const columns: Column<Contact>[] = [
-  { id: "name", header: "Name", value: (c) => c.name, cell: (c) => <span className="name">{c.name}</span> },
+  {
+    id: "name",
+    header: "Name",
+    value: (c) => c.name,
+    cell: (c) => <span className="name">{c.name}</span>,
+  },
   {
     id: "organization",
     header: "Organization",
@@ -21,7 +26,12 @@ const columns: Column<Contact>[] = [
   },
   { id: "job_title", header: "Job title", value: (c) => c.job_title },
   { id: "email", header: "Email", value: (c) => c.email },
-  { id: "phone", header: "Phone", value: (c) => c.phone, cell: (c) => <span className="mono">{c.phone}</span> },
+  {
+    id: "phone",
+    header: "Phone",
+    value: (c) => c.phone,
+    cell: (c) => <span className="mono">{c.phone}</span>,
+  },
   {
     id: "status",
     header: "Status",
@@ -41,7 +51,11 @@ export function ContactsPage() {
 
   const chips = [
     { key: "all" as const, label: "All", count: all.length },
-    ...STATUSES.map((s) => ({ key: s.key, label: s.plural, count: all.filter((c) => c.status === s.key).length })),
+    ...STATUSES.map((s) => ({
+      key: s.key,
+      label: s.plural,
+      count: all.filter((c) => c.status === s.key).length,
+    })),
   ];
 
   return (
@@ -80,8 +94,19 @@ export function ContactsPage() {
           onDelete={(c) => setDeleting({ kind: "contact", id: c.id, name: c.name })}
         />
       ) : null}
-      {editing ? <ContactFormDrawer initial={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} /> : null}
-      {deleting ? <DeleteFlow request={deleting} onDone={() => setDeleting(null)} onCancel={() => setDeleting(null)} /> : null}
+      {editing ? (
+        <ContactFormDrawer
+          initial={editing === "new" ? undefined : editing}
+          onClose={() => setEditing(null)}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteFlow
+          request={deleting}
+          onDone={() => setDeleting(null)}
+          onCancel={() => setDeleting(null)}
+        />
+      ) : null}
     </>
   );
 }

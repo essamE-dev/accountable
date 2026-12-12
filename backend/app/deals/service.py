@@ -61,7 +61,9 @@ def _column(conn: Connection, stage: str, exclude_id: int | None = None) -> list
     query = select(deals.c.id, deals.c.position).where(deals.c.stage == stage)
     if exclude_id is not None:
         query = query.where(deals.c.id != exclude_id)
-    return [(row.id, row.position) for row in conn.execute(query.order_by(deals.c.position, deals.c.id))]
+    return [
+        (row.id, row.position) for row in conn.execute(query.order_by(deals.c.position, deals.c.id))
+    ]
 
 
 def _top_of(conn: Connection, stage: str, exclude_id: int | None = None) -> float:
@@ -75,9 +77,12 @@ def _check_links(conn: Connection, data: DealIn) -> None:
 
 def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
     _check_links(conn, data)
-    probability = data.probability if data.probability is not None else rules.default_probability(data.stage)
+    probability = (
+        data.probability if data.probability is not None else rules.default_probability(data.stage)
+    )
     new_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=data.name,
             organization_id=data.organization_id,
             contact_id=data.contact_id,
@@ -87,12 +92,17 @@ def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
             close_date=data.close_date,
             position=_top_of(conn, data.stage),
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     return get_deal(conn, new_id)
 
 
 def _apply_stage_change(
-    conn: Connection, old: dict[str, Any], new_stage: str, values: dict[str, Any], typed: bool = False
+    conn: Connection,
+    old: dict[str, Any],
+    new_stage: str,
+    values: dict[str, Any],
+    typed: bool = False,
 ) -> None:
     """Probability, close date and stage-change entry for a save that may change the stage."""
     values["probability"] = rules.probability_after_save(
@@ -150,8 +160,12 @@ def move_deal(conn: Connection, deal_id: int, move: MoveIn) -> dict[str, Any]:
 def _activity_split(deal_id: int):
     on_deal = activities.c.deal_id == deal_id
     stage_changes = and_(on_deal, activities.c.type == "stage_change")
-    deal_only = and_(on_deal, activities.c.type != "stage_change", activities.c.contact_id.is_(None))
-    shared = and_(on_deal, activities.c.type != "stage_change", activities.c.contact_id.is_not(None))
+    deal_only = and_(
+        on_deal, activities.c.type != "stage_change", activities.c.contact_id.is_(None)
+    )
+    shared = and_(
+        on_deal, activities.c.type != "stage_change", activities.c.contact_id.is_not(None)
+    )
     return stage_changes, deal_only, shared
 
 

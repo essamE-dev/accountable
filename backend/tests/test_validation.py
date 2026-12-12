@@ -25,18 +25,27 @@ def errors_of(response):
 
 def test_organization_name_is_required(client):
     assert errors_of(client.post("/api/organizations", json={})) == {"name": MESSAGES["name"]}
-    assert errors_of(client.post("/api/organizations", json={"name": "   "})) == {"name": MESSAGES["name"]}
+    assert errors_of(client.post("/api/organizations", json={"name": "   "})) == {
+        "name": MESSAGES["name"]
+    }
 
 
 @pytest.mark.parametrize("field", ["name", "email", "organization_id", "status"])
 def test_each_required_contact_field(client, make, field):
     org = make.org()
-    body = {"name": "Dana", "email": "dana@acme.com", "organization_id": org["id"], "status": "lead"}
+    body = {
+        "name": "Dana",
+        "email": "dana@acme.com",
+        "organization_id": org["id"],
+        "status": "lead",
+    }
     del body[field]
     assert errors_of(client.post("/api/contacts", json=body)) == {field: MESSAGES[field]}
 
 
-@pytest.mark.parametrize("field", ["name", "organization_id", "contact_id", "stage", "value", "close_date"])
+@pytest.mark.parametrize(
+    "field", ["name", "organization_id", "contact_id", "stage", "value", "close_date"]
+)
 def test_each_required_deal_field(client, make, field):
     org = make.org()
     contact = make.contact(org["id"])
@@ -56,14 +65,21 @@ def test_each_required_deal_field(client, make, field):
 def test_each_required_activity_field(client, make, field):
     org = make.org()
     contact = make.contact(org["id"])
-    body = {"type": "note", "description": "Hi", "occurred_at": "2026-12-08T10:00:00", "contact_id": contact["id"]}
+    body = {
+        "type": "note",
+        "description": "Hi",
+        "occurred_at": "2026-12-08T10:00:00",
+        "contact_id": contact["id"],
+    }
     del body[field]
     assert errors_of(client.post("/api/activities", json=body)) == {field: MESSAGES[field]}
 
 
 def test_activity_needs_a_contact_or_a_deal(client):
     body = {"type": "note", "description": "Hi", "occurred_at": "2026-12-08T10:00:00"}
-    assert errors_of(client.post("/api/activities", json=body)) == {"contact_id": MESSAGES["contact_or_deal"]}
+    assert errors_of(client.post("/api/activities", json=body)) == {
+        "contact_id": MESSAGES["contact_or_deal"]
+    }
 
 
 def test_several_missing_fields_each_get_a_message(client):
@@ -86,7 +102,9 @@ def test_bad_website_is_refused(client, website):
 def test_website_without_scheme_is_saved_with_https(client):
     org = client.post("/api/organizations", json={"name": "Acme", "website": "acme.com"}).json()
     assert org["website"] == "https://acme.com"
-    plain = client.post("/api/organizations", json={"name": "Bolt", "website": "http://bolt.io/about"}).json()
+    plain = client.post(
+        "/api/organizations", json={"name": "Bolt", "website": "http://bolt.io/about"}
+    ).json()
     assert plain["website"] == "http://bolt.io/about"
     blank = client.post("/api/organizations", json={"name": "Cog", "website": "  "}).json()
     assert blank["website"] is None
@@ -107,29 +125,38 @@ def test_negative_value_is_refused(client, make):
 
 @pytest.mark.parametrize("probability", [-1, 101])
 def test_probability_outside_0_to_100_is_refused(client, make, probability):
-    org, contact, deal = make.world()
+    _org, _contact, deal = make.world()
     body = {**deal, "probability": probability}
-    assert errors_of(client.put(f"/api/deals/{deal['id']}", json=body)) == {"probability": MESSAGES["probability"]}
+    assert errors_of(client.put(f"/api/deals/{deal['id']}", json=body)) == {
+        "probability": MESSAGES["probability"]
+    }
 
 
 def test_unknown_organization_is_refused(client):
     body = {"name": "Dana", "email": "dana@acme.com", "organization_id": 999, "status": "lead"}
-    assert errors_of(client.post("/api/contacts", json=body)) == {"organization_id": MESSAGES["organization_id"]}
+    assert errors_of(client.post("/api/contacts", json=body)) == {
+        "organization_id": MESSAGES["organization_id"]
+    }
 
 
 def test_orphaned_deal_can_be_moved_but_its_edit_needs_an_organization(client, make):
-    org, contact, deal = make.world()
+    org, _contact, deal = make.world()
     client.delete(f"/api/organizations/{org['id']}")
     orphan = client.get(f"/api/deals/{deal['id']}").json()
     assert orphan["organization_id"] is None
 
-    moved = client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "proposal", "before_id": None, "after_id": None})
+    moved = client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "proposal", "before_id": None, "after_id": None},
+    )
     assert moved.status_code == 200
     assert moved.json()["stage"] == "proposal"
 
     body = {k: orphan[k] for k in ("name", "organization_id", "contact_id", "value", "close_date")}
     body["stage"] = "proposal"
-    assert errors_of(client.put(f"/api/deals/{deal['id']}", json=body)) == {"organization_id": MESSAGES["organization_id"]}
+    assert errors_of(client.put(f"/api/deals/{deal['id']}", json=body)) == {
+        "organization_id": MESSAGES["organization_id"]
+    }
 
     new_org = make.org(name="New home")
     body["organization_id"] = new_org["id"]

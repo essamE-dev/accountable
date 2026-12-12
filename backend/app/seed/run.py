@@ -1,5 +1,6 @@
 """Builds the sample data relative to today, with a fixed random seed (spec section 7)."""
 
+import itertools
 import random
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -148,11 +149,15 @@ def _stage_history(rng: random.Random, deal: dict[str, Any], today: date) -> lis
         path = list(OPEN_STAGES[: rng.randint(1, 4)]) + ["lost"]
     else:
         path = list(OPEN_STAGES[: OPEN_STAGES.index(stage) + 1])
-    steps = list(zip(path, path[1:]))
+    steps = list(itertools.pairwise(path))
     if not steps:
         return []
     start = deal["created_at"].date()
-    end = deal["close_date"] if stage in ("won", "lost") else min(today, deal["close_date"]) - timedelta(days=1)
+    end = (
+        deal["close_date"]
+        if stage in ("won", "lost")
+        else min(today, deal["close_date"]) - timedelta(days=1)
+    )
     end = max(end, start + timedelta(days=len(steps)))
     # Nothing is dated today: the seed knows only the date, and "today at 14:20"
     # would be in the future when it runs in the morning.

@@ -16,7 +16,11 @@ export function ActivityIcon({ type, size = 32 }: { type: ActivityType; size?: n
   const Icon = ICONS[type];
   const [background, color] = TONES[type];
   return (
-    <span className="ico" style={{ background, color, width: size, height: size }} title={LABELS[type]}>
+    <span
+      className="ico"
+      style={{ background, color, width: size, height: size }}
+      title={LABELS[type]}
+    >
       <Icon size={Math.round(size / 2)} aria-hidden="true" />
       <span className="visually-hidden">{LABELS[type]}</span>
     </span>

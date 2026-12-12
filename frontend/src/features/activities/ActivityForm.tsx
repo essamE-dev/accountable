@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Mail, Phone, StickyNote } from "lucide-react";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import type { Contact, Deal, TimelineEntry } from "@/shared/api/types";
 import { toDateTimeInput } from "@/shared/lib/dates";
 import { submitWithErrors } from "@/shared/lib/submit";
@@ -31,30 +31,56 @@ const TYPES = [
 
 const FIELDS = ["type", "description", "occurred_at", "contact_id", "deal_id", "follow_up_date"];
 
-export function ActivityForm({ initial, contactId, dealId, contacts, deals, now, onSubmit, onCancel }: Props) {
+/** The form's first values: the activity being edited, or a new note for now. */
+function startValues(
+  initial: TimelineEntry | undefined,
+  contactId: number | undefined,
+  dealId: number | undefined,
+  now: Date | undefined,
+): ActivityValues {
+  if (initial) {
+    return {
+      type: initial.type,
+      description: initial.description,
+      occurred_at: initial.occurred_at.slice(0, 16),
+      contact_id: initial.contact_id ? String(initial.contact_id) : "",
+      deal_id: initial.deal_id ? String(initial.deal_id) : "",
+      follow_up_date: initial.follow_up_date ?? "",
+    };
+  }
+  return {
+    type: "note",
+    description: "",
+    occurred_at: toDateTimeInput(now ?? new Date()),
+    contact_id: contactId ? String(contactId) : "",
+    deal_id: dealId ? String(dealId) : "",
+    follow_up_date: "",
+  };
+}
+
+export function ActivityForm({
+  initial,
+  contactId,
+  dealId,
+  contacts,
+  deals,
+  now,
+  onSubmit,
+  onCancel,
+}: Props) {
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, setError, watch, formState } = useForm<ActivityValues>({
-    resolver: zodResolver(activitySchema),
-    defaultValues: initial
-      ? {
-          type: initial.type,
-          description: initial.description,
-          occurred_at: initial.occurred_at.slice(0, 16),
-          contact_id: initial.contact_id ? String(initial.contact_id) : "",
-          deal_id: initial.deal_id ? String(initial.deal_id) : "",
-          follow_up_date: initial.follow_up_date ?? "",
-        }
-      : {
-          type: "note",
-          description: "",
-          occurred_at: toDateTimeInput(now ?? new Date()),
-          contact_id: contactId ? String(contactId) : "",
-          deal_id: dealId ? String(dealId) : "",
-          follow_up_date: "",
-        },
-  });
+  const { register, handleSubmit, setError, setFocus, control, formState } =
+    useForm<ActivityValues>({
+      resolver: zodResolver(activitySchema),
+      defaultValues: startValues(initial, contactId, dealId, now),
+    });
   const errors = formState.errors;
-  const chosenDeal = deals.find((d) => String(d.id) === watch("deal_id"));
+  // Start typing straight away when the drawer opens.
+  useEffect(() => {
+    setFocus("description");
+  }, [setFocus]);
+  const chosenDealId = useWatch({ control, name: "deal_id" });
+  const chosenDeal = deals.find((d) => String(d.id) === chosenDealId);
   const dealOrgId = chosenDeal?.organization_id ?? null;
   const first = dealOrgId ? contacts.filter((c) => c.organization_id === dealOrgId) : [];
   const rest = contacts.filter((c) => !first.includes(c));
@@ -83,7 +109,7 @@ export function ActivityForm({ initial, contactId, dealId, contacts, deals, now,
         <FieldError id="activity-type-error" message={errors.type?.message} />
       </fieldset>
       <Field label="Description" error={errors.description?.message}>
-        <textarea rows={3} {...register("description")} autoFocus />
+        <textarea rows={3} {...register("description")} />
       </Field>
       <Field label="When" error={errors.occurred_at?.message}>
         <input type="datetime-local" {...register("occurred_at")} />

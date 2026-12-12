@@ -41,10 +41,13 @@ def test_contacts_can_be_filtered_by_status(client, make):
 
 
 def test_contact_page_lists_its_deals_and_timeline_newest_first(client, make):
-    org, contact, deal = make.world()
+    _org, contact, deal = make.world()
     make.activity(contact_id=contact["id"], description="Older", occurred_at="2026-11-01T09:00:00")
     make.activity(contact_id=contact["id"], description="Newer", occurred_at="2026-12-01T09:00:00")
-    client.patch(f"/api/deals/{deal['id']}/move", json={"stage": "qualified", "before_id": None, "after_id": None})
+    client.patch(
+        f"/api/deals/{deal['id']}/move",
+        json={"stage": "qualified", "before_id": None, "after_id": None},
+    )
 
     page = client.get(f"/api/contacts/{contact['id']}").json()
     assert [d["id"] for d in page["deals"]] == [deal["id"]]

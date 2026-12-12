@@ -30,7 +30,9 @@ describe("deal schema", () => {
   });
 
   it.each(["-1", "101", "12.5", "x"])("refuses the probability %s", (probability) => {
-    expect(schemaErrors(dealSchema, { ...valid, probability })).toEqual({ probability: MESSAGES.probability });
+    expect(schemaErrors(dealSchema, { ...valid, probability })).toEqual({
+      probability: MESSAGES.probability,
+    });
   });
 
   it("accepts a value with a dollar sign and commas, and builds the API body", () => {
