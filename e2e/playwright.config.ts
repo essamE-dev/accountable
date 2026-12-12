@@ -10,7 +10,11 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [["list"]],
+  // The HTML report (with traces of failed tests) is what CI uploads when a run fails.
+  reporter: [
+    ["list"],
+    ["html", { outputFolder: path.join(root, "playwright-report"), open: "never" }],
+  ],
   timeout: 30_000,
   use: {
     baseURL: "http://localhost:5174",
