@@ -94,7 +94,7 @@ Check each text colour against C12. Then run the light comparison once more.
 
 - **Light mode drifting while colours move into tokens.** About 60 colour values move. One wrong token (for example `--text` where Midnight on a fill was meant) would change light mode quietly. *Handled by* the pixel-for-pixel comparison against the phase 0 baseline, after phases 1, 2 and 3.
 - **`--midnight` means three things today:** body text, text on brand fills, and the sidebar. In dark mode, only body text changes. *Handled by* splitting it into `--text`, `--on-fill` and `--side` in phase 1, and checking each use as it moves.
-- **A light flash before dark mode applies.** If the mode were set from React, the first paint would be light. *Handled by* the inline script in `index.html`, and an end-to-end check that `<html>` is already dark at `DOMContentLoaded`, before the app runs.
+- **A light flash before dark mode applies.** If the mode were set from React, the first paint would be light. *Handled by* the inline script in `index.html`, and an end-to-end check that `<html>` is already dark at readyState "interactive", before the app's module runs.
 - **The storage key written in two places** (`index.html` and `theme.ts`), which could drift apart. *Handled by* a unit test that reads `index.html` and checks that it uses the same key and attribute as `theme.ts`.
 - **`localStorage` not available** (blocked site data, or a private window in some browsers). *Handled by* `try`/`catch` around every read and write, falling back to light. Unit tested.
 - **Recharts and CSS variables.** Recharts passes colours to SVG attributes, and the tooltip is HTML. Chrome resolves `var()` in SVG presentation attributes (the existing `var(--mono)` proves it). If a prop doesn't, the fallback is a class with CSS (for example `.recharts-cartesian-grid line`), not a hard-coded colour.
@@ -138,9 +138,9 @@ Frontend unit coverage stays at 80% or more.
 - **`e2e/theme.spec.ts`** (new), from fresh sample data with an empty `localStorage`:
   1. The dashboard opens in light mode: `<html>` has no `data-theme`, the page background is `#F0F4F5`, and the "Dark mode" switch is off (`aria-checked="false"`).
   2. Clicking the toggle turns dark with no reload: `data-theme="dark"`, page `#04232E`, panels black, and the switch is on (`aria-checked="true"`).
-  3. After a reload it's still dark, and `<html>` is already dark at `DOMContentLoaded`, before the app runs (no light flash).
+  3. After a reload it's still dark, and `<html>` is already dark at readyState "interactive", before the app's module runs (no light flash). (Changed while building from `DOMContentLoaded`, because module scripts run before that event.)
   4. Organizations, Contacts, Deals, a record page and the Pipeline each open in dark mode.
-  5. On those pages, an open drawer, an open delete dialog and a chart tooltip have dark panels.
+  5. On those pages, an open drawer and an open delete dialog have black panels, and a chart tooltip is Midnight with Sea Mist text (UI-18).
   6. Switching back gives light mode, and after a reload it's still light.
   7. No console errors or warnings in either mode (the shared fixture in `helpers.ts`).
 - **Every existing e2e spec** still passes unchanged in light mode, which is the default, so the whole suite also checks that light mode still works.

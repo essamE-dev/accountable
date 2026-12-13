@@ -263,7 +263,7 @@ Built with dnd-kit.
 - [UI-9] Each column header has the stage name on its stage colour, the number of deals, the total value and the expected revenue.
 - [UI-10] Above the board, a summary panel: open deals, total open value, total expected revenue (open stages only), the number of late deals, and a search box that narrows the cards shown.
 - [UI-9] A card shows the deal name, organization, value and probability, then the close date on its own line with the Late badge if late. Clicking a card opens the deal.
-- [UI-11] Columns are a light grey-blue (`#E5ECEE`) with white cards, or in dark mode Midnight `#073B4C` with black cards. The card being dragged tilts slightly and lifts with a shadow, and the place it will land shows as a Sea Green tinted space.
+- [UI-11] Columns are a light grey-blue (`#E5ECEE`) with white cards, or in dark mode Midnight `#073B4C` with black cards. The card being dragged tilts slightly and lifts with a shadow; in dark mode, where a shadow barely shows on black, it also turns a shade lighter (`#0B3140`). The place it will land shows as a Sea Green tinted space.
 - [UI-11] Drag a card to any place in any column, including higher or lower in its own column. A placeholder shows where it will land, and the card stays where it was dropped.
 - [UI-11] An "Add deal" button at the top of each column, Won and Lost included, opens the deal form with that stage already picked.
 - [UI-12] Keyboard: a card can be picked up with Space and moved with the arrow keys (dnd-kit supports this).
@@ -287,7 +287,7 @@ Then three rows of two panels: the revenue line chart (wider) beside the won and
 
 [UI-14] Each chart has a plain title, a tooltip with exact figures in US dollars, and a short empty state if there's no data.
 
-[UI-18] Charts follow the mode: the series keep their brand colours, while axis labels, grid lines, tooltips and empty states take the mode's text, muted text and panel colours. So do dialogs, the drawer, the backdrop behind them, form fields, field messages and error messages.
+[UI-18] Charts follow the mode: the series keep their brand colours, while axis labels, grid lines and empty states take the mode's text, muted text and panel colours. Chart and money tooltips stay on a Midnight `#073B4C` panel in both modes, so they stand out from the black panels in dark mode: white text with Sea Mist titles in light mode, Sea Mist text with Sea Mist at 70% titles in dark mode. Dialogs, the drawer, form fields, field messages and error messages follow the mode too, and the backdrop behind dialogs and the drawer is Midnight at 32% in light mode and 60% in dark mode.
 
 ### Money, dates and numbers
 
