@@ -17,7 +17,9 @@ const input = JSON.parse(
 if (input.stop_hook_active) process.exit(0);
 
 const run = spawnSync("npm run check:quick 2>&1", {
-  cwd: input.cwd ?? process.cwd(),
+  // The project root, not the session's working folder: check:quick only exists at the root,
+  // and the session may have moved into frontend/ or backend/.
+  cwd: process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd(),
   shell: true,
   encoding: "utf8",
   maxBuffer: 64 * 1024 * 1024,
