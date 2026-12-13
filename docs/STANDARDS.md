@@ -1,7 +1,7 @@
-Follow these coding guidelines:
+Follow these coding guideliness:
 
 -Naming Conventions – Use clear, consistent, meaningful names (user_count instead of uc).
--Consistent Indentation & Formatting – Use fixed indentation "as Prettier and ruff format it" and consistent spacing throughout the code.
+-Consistent Indentation & Formatting – Use fixed indentation (usually 4 spaces) and consistent spacing throughout the code.
 -Meaningful Comments & Documentation – Comment why something is done, not what the code is doing; keep comments updated.
 -Single Responsibility Principle – Functions and classes should do one thing well.
 -Explicit Error Handling – Handle errors properly instead of letting them crash silently.
