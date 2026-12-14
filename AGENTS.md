@@ -4,15 +4,16 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it is today, and it's the source of truth.
+- `docs/spec.md`: read this first. It's a short summary of the whole product as it is today, with an index of the area files. Together with them, it's the source of truth.
+- `docs/specs/<area>.md`: the detail of each product area, such as `docs/specs/deals.md`. After `docs/spec.md`, read only the area files the current change touches. The index in `docs/spec.md` says what each one covers.
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
 - `docs/STANDARDS.md`: the coding standards every change follows
 - `docs/changes/<branch name>/`: one folder per change, named after its git branch, with the change's `intent.md` (what and why) and `plan.md` (how it's built). Read only the current branch's folder. The others are history, so leave them alone.
 
-A change updates `docs/spec.md` on its branch, so that once merged the spec describes the product with the change in it.
+A change updates the spec on its branch, so that once merged the spec describes the product with the change in it. Keep every spec file the change affects up to date in the same change: each area file whose behaviour it changes, and `docs/spec.md` too when the summary, the scope, "Not built yet" or the index changes (a new area file goes in the index). Requirement IDs are unique across all the spec files.
 
-When the build departs from the plan or the spec (a new colour, a changed test, a behaviour decided while building), update `docs/spec.md` and the change's `plan.md` in the same step, not only `docs/STATUS.md`. A note in STATUS alone leaves the spec out of date.
+When the build departs from the plan or the spec (a new colour, a changed test, a behaviour decided while building), update the affected spec files and the change's `plan.md` in the same step, not only `docs/STATUS.md`. A note in STATUS alone leaves the spec out of date.
 
 Update `docs/STATUS.md` when you finish a piece of work
 

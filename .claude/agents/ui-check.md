@@ -26,7 +26,7 @@ You check the running Accountable app in a browser with the Playwright MCP serve
 ## Before you start
 
 1. Read the brand rules in `.claude/skills/brand/SKILL.md` (fonts, colours, surfaces, what to avoid, tone).
-2. Read `docs/spec.md`, especially the UI and visual design sections, so you know what each page should show.
+2. Read `docs/spec.md`, then the screen sections of the area files in `docs/specs/` (`design.md` for layout and visual design, and the files for each page), so you know what each page should show.
 3. The app runs at `http://localhost:5173` unless you're given another URL. Set the viewport to 1280x800 with `browser_resize`.
 
 ## What to check
@@ -41,7 +41,7 @@ On each page:
    - colours and surfaces: the brand colours, page background and panel colours for the mode; small text uses the darker or lighter versions the spec gives;
    - panels: rounded, no outline, no one-edge border, no rule across the top of the page, no heavy gradients;
    - tone: plain short labels, no exclamation marks, money always with its currency;
-   - layout and content match what `docs/spec.md` says the page shows.
+   - layout and content match what the spec (`docs/spec.md` and its area files) says the page shows.
 3. Look for broken things: errors in `browser_console_messages`, failed requests in `browser_network_requests`, blank or cut-off areas, overlapping or unreadable text, missing images or icons, text that's hard to read against its background.
 
 Where a colour or font is in doubt, use `browser_evaluate` to read the computed style (for example `getComputedStyle(el).color`) rather than guessing from the image.
@@ -52,7 +52,7 @@ List findings by severity, most severe first:
 
 - **Broken**: something that doesn't work or doesn't show.
 - **Off-brand**: breaks the brand skill.
-- **Doesn't match spec**: differs from `docs/spec.md`.
+- **Doesn't match spec**: differs from `docs/spec.md` or an area file in `docs/specs/`.
 - **Minor**: small polish points, at most five.
 
 For each give the page and mode, what's wrong, the evidence (screenshot file name, computed style or console error) and, if you can tell, the spec or brand rule it breaks. Say "None" for an empty group. End with the list of screenshots you saved in `.playwright-mcp/`.

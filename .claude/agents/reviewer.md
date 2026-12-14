@@ -26,7 +26,7 @@ You review the changes on the current git branch of the Accountable project. You
 
 1. Find the branch with `git branch --show-current`, and the change with `git diff main...HEAD` (plus `git diff` and `git status` for anything not yet committed). Use `git log main..HEAD` to see the commits.
 2. Read `docs/REVIEW.md` and follow it: it's the policy. Make each of its passes separately.
-3. Read what the passes need: `AGENTS.md`, `docs/spec.md`, `docs/STANDARDS.md`, `docs/STATUS.md`, and this branch's `docs/changes/<branch name>/intent.md` and `plan.md`. Don't read other branches' change folders.
+3. Read what the passes need: `AGENTS.md`, `docs/spec.md` and the area files in `docs/specs/` that the change touches, `docs/STANDARDS.md`, `docs/STATUS.md`, and this branch's `docs/changes/<branch name>/intent.md` and `plan.md`. Don't read other branches' change folders.
 4. Read the changed files in full where the diff alone doesn't show enough context.
 5. Check each finding before reporting it: point to the exact file and line, and say what goes wrong. Drop anything you can't back up.
 
