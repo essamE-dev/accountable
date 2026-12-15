@@ -1,6 +1,6 @@
 # Plan: sign-in, search and a user menu
 
-This plan builds what `docs/spec.md` and its area files describe for `docs/changes/multi-user/intent.md`. The migrations and the rename to `value_pence` are done (step 1 of phase 1). Nothing else is built yet.
+This plan builds what `docs/spec.md` and its area files describe for `docs/changes/multi-user/intent.md`. All four phases are built, apart from the steps that need the person's Supabase and Render accounts: phase 1 step 6, the checks on Supabase in section 4, and the merge and deploy in phase 4. Section 5 lists where the build differs from this plan.
 
 How it works, in short:
 
@@ -293,3 +293,23 @@ Every unit test takes under a second, and nothing here touches Supabase or the i
 | UI-21, UI-29 | 3 | `UserMenu.test.tsx`, `user-menu.spec.ts`, `Sidebar.test.tsx` |
 | C8, CMD-3, CMD-6 | 4 | `test_authors.py`, the live app by hand |
 | TS-1, TS-4, CRIT-1 to CRIT-15 | 4 | All of the above |
+
+## 5. Different from the plan
+
+The spec files have each of these too, where it changes what the app does.
+
+- **A change is saved before the reply is sent.** FastAPI ends a request's database connection after replying unless told otherwise, so a page could reload the old data, or be told a failed save had worked. `Conn` asks for it to end first.
+- **The app is built by a function,** `create_app()`, so that each test can have its own settings. Uvicorn is started with `--factory`.
+- **The database connection is encrypted by default** (`sslmode=require`), because psycopg would otherwise fall back to a plain one.
+- **A new database is one with none of our tables.** Supabase's own tables don't count.
+- **The sample teammates** are Maya Torres, Daniel Osei and Rebecca Lindqvist. Sam Okafor, used in the spec's examples, is already a sample contact.
+- **`features/accounts/auth.ts`** is an extra file: what the local and Supabase sign-ins have in common.
+- **No query key for the person.** The session keeps them, so there's nothing to look up by key.
+- **A "Try again" screen** for when the app can't tell whether you're signed in. The plan didn't say what to show.
+- **The missing sign-out message.** With the real library, "You've been signed out" vanished at once, because the library reports the same ending again a moment later. Found by running the built app in a browser against a stand-in for Supabase; now a test in `session.test.tsx`.
+- **`startup.spec.ts` waits for the sign-in** before checking each page at 1024px. Without that it measured the sign-in screen every time, and passed.
+- **`test_pipeline_move.py`**: the 60-drop test no longer reloads the whole deal list on each drop. With coverage on, it took longer than the new one-second limit.
+- **`render.yaml`** also sets the Python and Node versions and the region (Frankfurt), and skips npm's install scripts, whose only job here is the git hooks.
+- **The deal form's label** said "Value ($)". Fixed here, as it was left over from this branch's change to pounds.
+- **The ui-check hook** made the agent save screenshots in the repo root, because the Playwright server now resolves names from there. Names must now start with `.playwright-mcp/`.
+- **Fixed after the review:** a card move that failed after signing out could put the last person's deals back in the browser; Escape did nothing in the user menu after clicking your name; and a new sign-in that the backend refused gave a vague message. While testing these, the fake API in `test/app.tsx` turned out not to wait for late replies, so the two "answers late" tests proved nothing. They now fail without the code they cover.

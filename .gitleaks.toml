@@ -3,9 +3,10 @@
 useDefault = true
 
 [[allowlists]]
-description = "The git-ignored .env holds local secrets on purpose. Installed dependencies aren't the repo's own files."
+description = "The git-ignored .env holds local secrets on purpose. Installed dependencies aren't the repo's own files. Recordings of failed end-to-end tests, also git-ignored, hold local mode's made-up tokens."
 paths = [
   '''(^|/)\.env$''',
   '''(^|/)node_modules/''',
   '''^\.venv/''',
+  '''^test-results/''',
 ]

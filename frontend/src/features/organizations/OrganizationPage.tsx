@@ -5,6 +5,7 @@ import { DealList } from "@/features/deals/DealList";
 import { DetailList, LinkedPanel, RecordLayout } from "@/shared/layout/RecordLayout";
 import { PageState } from "@/shared/layout/PageState";
 import { StatusBadge } from "@/shared/ui/Badges";
+import { AddedBy } from "@/shared/ui/AddedBy";
 import { DeleteFlow } from "@/shared/ui/DeleteFlow";
 import { Money } from "@/shared/ui/Money";
 import { useOrganizationPage } from "./api";
@@ -29,22 +30,25 @@ export function OrganizationPage() {
       onEdit={() => setEditing(true)}
       onDelete={() => setDeleting(true)}
       details={
-        <DetailList
-          items={[
-            [
-              "Website",
-              o.website ? (
-                <a href={o.website} target="_blank" rel="noreferrer">
-                  {o.website}
-                </a>
-              ) : null,
-            ],
-            ["Industry", o.industry],
-            ["Open deals", <span className="mono">{o.open_deal_count}</span>],
-            ["Open value", <Money value={o.open_value} />],
-            ["Notes", o.notes ? <span className="notes">{o.notes}</span> : null],
-          ]}
-        />
+        <>
+          <DetailList
+            items={[
+              [
+                "Website",
+                o.website ? (
+                  <a href={o.website} target="_blank" rel="noreferrer">
+                    {o.website}
+                  </a>
+                ) : null,
+              ],
+              ["Industry", o.industry],
+              ["Open deals", <span className="mono">{o.open_deal_count}</span>],
+              ["Open value", <Money value={o.open_value} />],
+              ["Notes", o.notes ? <span className="notes">{o.notes}</span> : null],
+            ]}
+          />
+          <AddedBy record={o} />
+        </>
       }
     >
       <div className="record-pair">

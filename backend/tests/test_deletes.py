@@ -97,11 +97,10 @@ def test_delete_impact_for_a_missing_record_is_404(client):
     assert client.delete("/api/deals/999").status_code == 404
 
 
-def test_failed_delete_changes_nothing(make, monkeypatch):
+def test_failed_delete_changes_nothing(client, make, monkeypatch):
     from fastapi.testclient import TestClient
 
     from backend.app.contacts import service
-    from backend.app.main import app
 
     _, contact, deal = make.world()
     make.activity(contact_id=contact["id"], description="contact only")
@@ -111,8 +110,8 @@ def test_failed_delete_changes_nothing(make, monkeypatch):
         raise RuntimeError("disk full")
 
     monkeypatch.setattr(service, "_delete_contact_row", broken)
-    with TestClient(app, raise_server_exceptions=False) as failing:
-        assert failing.delete(f"/api/contacts/{contact['id']}").status_code == 500
+    failing = TestClient(client.app, headers=client.headers, raise_server_exceptions=False)
+    assert failing.delete(f"/api/contacts/{contact['id']}").status_code == 500
 
     rows = activity_rows()
     assert "contact only" in rows

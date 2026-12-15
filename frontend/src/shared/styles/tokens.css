@@ -19,8 +19,6 @@
   --side-title: #ffffff;
   --side-muted: rgba(205, 216, 219, 0.6);
   --side-hover: rgba(205, 216, 219, 0.1);
-  /* The dark mode switch's track when off */
-  --side-switch: rgba(205, 216, 219, 0.3);
 
   /* Text and surfaces */
   --text: #073b4c;
@@ -64,6 +62,8 @@
   --drop-tint: rgba(6, 214, 160, 0.12);
   --drop-space: rgba(6, 214, 160, 0.18);
   --card-lifted: #ffffff;
+  /* Panels that open over the page: the search results and the user menu */
+  --popover: #ffffff;
 
   /* Charts */
   --chart-axis: rgba(7, 59, 76, 0.6);
@@ -80,6 +80,7 @@
   --card-shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
   --card-hover-shadow: 0 2px 8px rgba(7, 59, 76, 0.1);
   --drawer-shadow: -12px 0 32px rgba(7, 59, 76, 0.16);
+  --popover-shadow: 0 8px 28px rgba(7, 59, 76, 0.16);
 
   --sans: "Instrument Sans", system-ui, sans-serif;
   --serif: "Instrument Serif", Georgia, serif;
@@ -126,6 +127,7 @@
   --drop-space: rgba(6, 214, 160, 0.22);
   /* A shadow doesn't show on black, so the lifted card is a shade lighter than the cards below */
   --card-lifted: #0b3140;
+  --popover: #0b3140;
 
   --chart-axis: rgba(205, 216, 219, 0.7);
   --chart-cursor: rgba(205, 216, 219, 0.3);
@@ -140,4 +142,5 @@
   --card-shadow: none;
   --card-hover-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   --drawer-shadow: -12px 0 32px rgba(0, 0, 0, 0.5);
+  --popover-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
 }

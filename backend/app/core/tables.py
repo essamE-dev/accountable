@@ -1,4 +1,4 @@
-"""The four tables, in SQLAlchemy Core. Changing one needs a migration in backend/migrations."""
+"""The tables, in SQLAlchemy Core. Changing one needs a migration in backend/migrations."""
 
 from sqlalchemy import (
     BigInteger,
@@ -29,6 +29,20 @@ def _timestamps() -> list[Column]:
     ]
 
 
+def _authors() -> list[Column]:
+    """Who added and last changed a record. Empty on records from before sign-in (DM-7)."""
+    return [Column(name, Text, ForeignKey("people.id")) for name in ("created_by", "updated_by")]
+
+
+people = Table(
+    "people",
+    metadata,
+    Column("id", Text, primary_key=True),  # their Supabase user ID
+    Column("name", Text),
+    Column("email", Text, nullable=False),
+    *_timestamps(),
+)
+
 organizations = Table(
     "organizations",
     metadata,
@@ -38,6 +52,7 @@ organizations = Table(
     Column("industry", String),
     Column("notes", Text),
     *_timestamps(),
+    *_authors(),
 )
 
 contacts = Table(
@@ -53,6 +68,7 @@ contacts = Table(
     ),
     Column("status", String, nullable=False),
     *_timestamps(),
+    *_authors(),
 )
 
 deals = Table(
@@ -70,6 +86,7 @@ deals = Table(
     Column("close_date", Date, nullable=False),
     Column("position", Float, nullable=False),
     *_timestamps(),
+    *_authors(),
 )
 
 activities = Table(
@@ -86,6 +103,9 @@ activities = Table(
     Column("from_stage", String),
     Column("to_stage", String),
     *_timestamps(),
+    *_authors(),
 )
 
-ALL_TABLES = (organizations, contacts, deals, activities)
+RECORD_TABLES = (organizations, contacts, deals, activities)
+# In the order they can be filled: each comes after the tables it links to.
+ALL_TABLES = (people, *RECORD_TABLES)

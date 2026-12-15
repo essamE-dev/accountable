@@ -33,7 +33,7 @@ describe("DealsPage", () => {
     await userEvent.type(await within(drawer).findByLabelText("Name"), "Cog upgrade");
     await userEvent.selectOptions(within(drawer).getByLabelText("Organization"), "Acme Ltd");
     await userEvent.selectOptions(within(drawer).getByLabelText("Main contact"), "Dana Whitfield");
-    await userEvent.type(within(drawer).getByLabelText("Value ($)"), "5000");
+    await userEvent.type(within(drawer).getByLabelText("Value (£)"), "5000");
     await userEvent.type(within(drawer).getByLabelText("Close date"), "2027-03-01");
     await userEvent.click(within(drawer).getByRole("button", { name: "Save" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -129,5 +129,14 @@ describe("DealPage", () => {
     );
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete deal" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/deals"));
+  });
+
+  it("ends the details with who added and last changed it", async () => {
+    fakeApi({ ...lists, "GET /deals/1": dealPage });
+    renderApp("/deals/1");
+    const details = await screen.findByRole("region", { name: "Details" });
+    expect(details).toHaveTextContent(
+      /Added by Maya Torres, 1 Dec 2026Last changed by Sam Okafor, 2 Dec 2026, 14:30$/,
+    );
   });
 });

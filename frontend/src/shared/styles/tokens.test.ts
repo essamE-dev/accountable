@@ -6,8 +6,6 @@ import { describe, expect, it } from "vitest";
 // WCAG AA: normal text needs 4.5:1, bold or large text 3:1 (spec C2 and C12).
 const NORMAL_TEXT = 4.5;
 const BOLD_TEXT = 3;
-// WCAG 1.4.11: what shows a control's state needs 3:1 against what's next to it.
-const NON_TEXT = 3;
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const css = readFileSync(path.join(here, "tokens.css"), "utf8");
@@ -196,16 +194,19 @@ describe("brand colour contrast in both modes (C2)", () => {
   );
 });
 
-describe("the dark mode switch (UI-17)", () => {
-  it("shows off and on clearly on the sidebar, which is the same in both modes", () => {
+describe("the sign-in screen, search results and user menu (VD-5)", () => {
+  it.each(["light", "dark"] as const)("all their text passes in %s mode", (mode) => {
     expectContrast(
-      "light",
+      mode,
       [
-        ["--side-text", "--side-switch", "--side"], // off: the knob on its track
-        ["--green", "--side"], // on: the Sea Green track on the sidebar
-        ["--on-fill", "--green"], // on: the knob on its track
+        ["--text", "--popover"],
+        ["--green-ink", "--popover"], // the current theme
+        ["--on-fill", "--green"], // the highlighted item and the initials button
+        ["--text", "--panel"],
+        ["--text", "--page"],
+        ["--raspberry-ink", "--invalid-tint"],
       ],
-      NON_TEXT,
+      NORMAL_TEXT,
     );
   });
 });
@@ -229,7 +230,6 @@ describe("tokens.css", () => {
       "--side-title": "#ffffff",
       "--side-muted": "rgba(205, 216, 219, 0.6)",
       "--side-hover": "rgba(205, 216, 219, 0.1)",
-      "--side-switch": "rgba(205, 216, 219, 0.3)",
       "--text": "#073b4c",
       "--muted": "rgba(7, 59, 76, 0.65)",
       "--page": "#f0f4f5",
@@ -281,7 +281,7 @@ describe("tokens.css", () => {
     for (const name of Object.keys(darkBlock)) expect(lightBlock, name).toHaveProperty(name);
     for (const fixed of ["--green", "--marigold", "--coral", "--cerulean", "--raspberry", "--mist"])
       expect(darkBlock).not.toHaveProperty(fixed);
-    for (const fixed of ["--on-fill", "--on-bold-fill", "--side", "--side-text", "--side-switch"])
+    for (const fixed of ["--on-fill", "--on-bold-fill", "--side", "--side-text"])
       expect(darkBlock).not.toHaveProperty(fixed);
   });
 

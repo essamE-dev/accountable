@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { apiGet, drawer, expect, test } from "./helpers";
+import { apiGet, drawer, expect, openUserMenu, test } from "./helpers";
 
 // Colours from spec VD-2, as the browser reports them.
 const LIGHT_PAGE = "rgb(240, 244, 245)"; // #F0F4F5
@@ -12,7 +12,6 @@ const SEA_MIST = "rgb(205, 216, 219)"; // #CDD8DB, text in dark mode
 type Deal = { id: number; name: string };
 
 const html = (page: Page) => page.locator("html");
-const darkModeSwitch = (page: Page) => page.getByRole("switch", { name: "Dark mode" });
 const background = (locator: Locator, colour: string) =>
   expect(locator).toHaveCSS("background-color", colour);
 
@@ -20,7 +19,6 @@ async function expectLight(page: Page) {
   await expect(html(page)).not.toHaveAttribute("data-theme");
   await background(page.locator("body"), LIGHT_PAGE);
   await background(page.locator(".panel").first(), WHITE);
-  await expect(darkModeSwitch(page)).toHaveAttribute("aria-checked", "false");
 }
 
 async function expectDark(page: Page) {
@@ -28,23 +26,34 @@ async function expectDark(page: Page) {
   await background(page.locator("body"), DARK_PAGE);
   await expect(page.locator("body")).toHaveCSS("color", SEA_MIST);
   await background(page.locator(".panel").first(), BLACK);
-  await expect(darkModeSwitch(page)).toHaveAttribute("aria-checked", "true");
+}
+
+async function chooseTheme(page: Page, name: "Light" | "Dark" | "System") {
+  const choice = (await openUserMenu(page)).getByRole("menuitemradio", { name });
+  await choice.click();
+  await expect(choice).toHaveAttribute("aria-checked", "true");
+  // With the highlight moved away, the current theme still has a colour of its own.
+  await page.keyboard.press("End");
+  const colour = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).color);
+  const other = page.getByRole("menuitemradio", { name: name === "Light" ? "Dark" : "Light" });
+  expect(await colour(choice)).not.toBe(await colour(other));
+  await page.keyboard.press("Escape");
 }
 
 async function switchToDark(page: Page) {
   await page.goto("/");
-  await darkModeSwitch(page).click();
+  await chooseTheme(page, "Dark");
   await expectDark(page);
 }
 
-test("the app opens in light mode and the toggle turns it dark without a reload", async ({ page }) => {
+test("the app opens in light mode and the menu turns it dark without a reload", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   await expectLight(page);
 
   // A reload would wipe this marker.
   await page.evaluate(() => Object.assign(window, { sameDocument: true }));
-  await darkModeSwitch(page).click();
+  await chooseTheme(page, "Dark");
   await expectDark(page);
   expect(await page.evaluate(() => "sameDocument" in window)).toBe(true);
 });
@@ -109,9 +118,34 @@ test("every section, the drawer, the delete dialog and chart tooltips are dark",
 
 test("switching back to light mode is remembered too", async ({ page }) => {
   await switchToDark(page);
-  await darkModeSwitch(page).click();
+  await chooseTheme(page, "Light");
   await expectLight(page);
   await page.reload();
   await expectLight(page);
   expect(await page.evaluate(() => localStorage.getItem("accountable-mode"))).toBe("light");
+});
+
+test("the sign-in screen is dark too, before and after a reload", async ({ page }) => {
+  await switchToDark(page);
+  await (await openUserMenu(page)).getByRole("menuitem", { name: "Sign out" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expectDark(page);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expectDark(page);
+});
+
+test("System follows the device while the app is open, and after a reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+  await expectLight(page); // the device counts only once System is chosen
+  await chooseTheme(page, "System");
+  await expectDark(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expectLight(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expectDark(page);
+  await page.reload();
+  await expectDark(page);
 });

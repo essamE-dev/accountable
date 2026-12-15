@@ -59,11 +59,11 @@ Requests carry the token in the `Authorization: Bearer` header.
 
 | Method and path | What it does |
 |---|---|
-| `GET /api/config` | [API-11] What the sign-in screen needs: whether the app is in local mode and, if not, the Supabase URL and publishable key. Never returns `DATABASE_URL`. No token needed |
+| `GET /api/config` | [API-11] What the sign-in screen needs: whether the app is in local mode, then the Supabase URL and publishable key or, in local mode, the first sample teammate's email and password to fill in. Never returns `DATABASE_URL`. No token needed |
 | `GET /api/me` | [API-12] The signed-in person: ID, name, email and initials |
-| `POST /api/local-sign-in` | [API-13] Local mode only: checks a sample teammate's email and password and returns a token. Outside local mode it doesn't exist (`404`) |
+| `POST /api/local-sign-in` | [API-13] Local mode only: checks a sample teammate's email and password and returns a token that lasts 30 days. Anything else is a `401`. Outside local mode it doesn't exist (`404`) |
 
-[API-14] Every organization, contact, deal and activity in a response includes `created_at`, `updated_at`, and the names to show for `created_by` and `updated_by`.
+[API-14] Every organization, contact, deal and activity in a response includes `created_at`, `updated_at`, and the names to show for `created_by` and `updated_by` (`null` if nobody was recorded). The times are in the app's local time, because they're stored in UTC and would show an hour early in summer.
 
 ## Screens
 
@@ -74,10 +74,12 @@ Requests carry the token in the `Authorization: Bearer` header.
 - [UI-19] Messages: an empty or invalid field gets one next to it, as in any form. A refused sign-in says "That email and password don't match an account. Check them and try again." If Supabase can't be reached, it says "Can't reach the sign-in service. Check your connection and try again." The email stays filled in.
 - [UI-19] In local mode the first sample teammate's email and password are already filled in, so one click signs in.
 - [UI-20] You stay signed in after a refresh and after closing the browser, until you sign out. If your sign-in ends or the backend refuses your token, the sign-in screen shows with "You've been signed out. Sign in again."
+- [UI-20] Signing in or out in one tab does the same in this browser's other tabs.
+- [UI-20] If the app can't find out whether you're signed in, such as when the backend is down or can't reach Supabase, it says so with a "Try again" button, and doesn't sign you out.
 
 ### User menu
 
-- [UI-21] A round button with your initials, on the right of the top bar, opens a menu. The menu shows your name and email (or the email alone if you have no name), the theme choice (UI-25 in `design.md`) and "Sign out".
+- [UI-21] A round button with your initials, on the right of the top bar, opens a menu. The menu shows your name and email (or the email alone if you have no name), the theme choice (UI-25 in `design.md`) and "Sign out". Choosing a theme leaves the menu open.
 - [UI-21] It works from the keyboard: Enter or Space opens it, the arrow keys move through it, and Escape closes it and returns to the button. A click outside closes it. Screen readers hear the button as "Your menu" with your name.
 - [UI-21] "Sign out" signs you out in this browser only and shows the sign-in screen. Everything the app had loaded is cleared, so the next person to sign in never sees it.
 

@@ -6,10 +6,12 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Accountable</title>
     <script>
-      // Apply a saved dark mode before the first paint, so it never flashes light.
+      // Apply a dark theme before the first paint, so it never flashes light.
       // Keep the key and attribute in step with src/shared/theme/theme.ts.
       try {
-        if (localStorage.getItem("accountable-mode") === "dark") {
+        const theme = localStorage.getItem("accountable-mode");
+        const deviceIsDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+        if (theme === "dark" || (theme === "system" && deviceIsDark())) {
           document.documentElement.setAttribute("data-theme", "dark");
         }
       } catch {

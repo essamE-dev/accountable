@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 
+from backend.app.accounts.current import CurrentPerson
 from backend.app.core.db import Conn
 from backend.app.core.tables import contacts
 
@@ -16,8 +17,8 @@ def list_contacts(conn: Conn, status: Status | None = None):
 
 
 @router.post("", status_code=201)
-def create_contact(data: ContactIn, conn: Conn):
-    return service.create_contact(conn, data)
+def create_contact(data: ContactIn, conn: Conn, person: CurrentPerson):
+    return service.create_contact(conn, data, person.id)
 
 
 @router.get("/{contact_id}")
@@ -26,8 +27,8 @@ def get_contact(contact_id: int, conn: Conn):
 
 
 @router.put("/{contact_id}")
-def update_contact(contact_id: int, data: ContactIn, conn: Conn):
-    return service.update_contact(conn, contact_id, data)
+def update_contact(contact_id: int, data: ContactIn, conn: Conn, person: CurrentPerson):
+    return service.update_contact(conn, contact_id, data, person.id)
 
 
 @router.get("/{contact_id}/delete-impact")

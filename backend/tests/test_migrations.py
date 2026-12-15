@@ -12,7 +12,9 @@ from backend.app.core import db, tables
 from backend.app.core import migrate as migrate_module
 from backend.app.core.config import db_path
 from backend.app.core.migrate import migrate
-from backend.app.main import app
+from backend.app.main import create_app
+from backend.app.seed import run as seed
+from backend.tests.conftest import MAYA
 
 # The tables as the app made them before it had migrations, copied from SQLite.
 OLD_TABLES = (
@@ -93,14 +95,16 @@ def test_an_old_database_matches_tables_py_after_migrating(old_database):
 
 
 def test_an_old_database_keeps_its_records_and_links(old_database):
-    with TestClient(app) as client:
+    with TestClient(create_app(), headers=MAYA) as client:
         [deal] = client.get("/api/deals").json()
         assert deal["name"] == "Multi-site licence"
         assert deal["value"] == 12500.50
         assert date.fromisoformat(deal["close_date"]) == date(2027, 1, 31)
         assert deal["contact_id"] == 1
+        assert deal["created_by"] is None and deal["updated_by"] is None
         [activity] = client.get("/api/deals/1").json()["timeline"]
         assert activity["description"] == "Intro call"
+        assert activity["created_by"] is None and activity["updated_by"] is None
 
 
 def test_migrating_again_changes_nothing(old_database):
@@ -113,16 +117,20 @@ def test_migrating_again_changes_nothing(old_database):
 def test_a_failed_migration_stops_the_app_and_changes_nothing(old_database, tmp_path, monkeypatch):
     broken = tmp_path / "migrations"
     shutil.copytree(migrate_module.MIGRATIONS, broken)
-    (broken / "versions" / "0003_broken.py").write_text(
+    newest = max(path.stem[:4] for path in (broken / "versions").glob("*.py"))
+    (broken / "versions" / "9999_broken.py").write_text(
         "from alembic import op\n"
-        "revision, down_revision = '0003', '0002'\n"
+        f"revision, down_revision = '9999', '{newest}'\n"
         "def upgrade():\n"
         "    op.drop_table('activities')\n"
         "    op.drop_table('no_such_table')\n"
     )
     monkeypatch.setattr(migrate_module, "MIGRATIONS", broken)
     before = db_path().read_bytes()
-    with pytest.raises(OperationalError, match="no_such_table"), TestClient(app):
+    with (
+        pytest.raises(OperationalError, match="no_such_table"),
+        TestClient(create_app(), headers=MAYA),
+    ):
         pass
     assert db_path().read_bytes() == before
 
@@ -130,10 +138,33 @@ def test_a_failed_migration_stops_the_app_and_changes_nothing(old_database, tmp_
 def test_an_empty_database_file_gets_the_sample_data(no_database):
     """New means no tables (SD-5), whether or not the file is there."""
     db_path().touch()
-    with TestClient(app) as client:
+    with TestClient(create_app(), headers=MAYA) as client:
         assert len(client.get("/api/deals").json()) == 43
 
 
 def test_deleted_sample_data_does_not_come_back(client):
     """The fixtures leave the tables empty, like a team that deleted every record."""
     assert client.get("/api/deals").json() == []
+
+
+def test_a_failed_seed_leaves_the_database_new(no_database, monkeypatch):
+    """Otherwise the next start would find tables and never add the sample data."""
+
+    def broken(*_args):
+        raise RuntimeError("seed failed")
+
+    real = seed.build
+    monkeypatch.setattr(seed, "build", broken)
+    with pytest.raises(RuntimeError, match="seed failed"), TestClient(create_app()):
+        pass
+    monkeypatch.setattr(seed, "build", real)
+    with TestClient(create_app(), headers=MAYA) as client:
+        assert len(client.get("/api/deals").json()) == 43
+
+
+def test_tables_that_are_not_ours_do_not_count_as_an_old_database(no_database):
+    """A Supabase project can have tables of its own before the app first starts (SD-5)."""
+    with db.get_engine().begin() as conn:
+        conn.execute(text("CREATE TABLE someone_elses (id INTEGER)"))
+    with TestClient(create_app(), headers=MAYA) as client:
+        assert len(client.get("/api/deals").json()) == 43

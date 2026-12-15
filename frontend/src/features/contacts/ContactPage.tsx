@@ -5,6 +5,7 @@ import { DealList } from "@/features/deals/DealList";
 import { DetailList, LinkedPanel, RecordLayout } from "@/shared/layout/RecordLayout";
 import { PageState } from "@/shared/layout/PageState";
 import { OrphanLabel, StatusBadge } from "@/shared/ui/Badges";
+import { AddedBy } from "@/shared/ui/AddedBy";
 import { DeleteFlow } from "@/shared/ui/DeleteFlow";
 import { useContactPage } from "./api";
 import { ContactFormDrawer } from "./ContactFormDrawer";
@@ -28,22 +29,25 @@ export function ContactPage() {
       onEdit={() => setEditing(true)}
       onDelete={() => setDeleting(true)}
       details={
-        <DetailList
-          items={[
-            [
-              "Organization",
-              c.organization_id ? (
-                <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>
-              ) : (
-                <OrphanLabel>No organization</OrphanLabel>
-              ),
-            ],
-            ["Job title", c.job_title],
-            ["Email", <a href={`mailto:${c.email}`}>{c.email}</a>],
-            ["Phone", c.phone ? <span className="mono">{c.phone}</span> : null],
-            ["Status", <StatusBadge status={c.status} />],
-          ]}
-        />
+        <>
+          <DetailList
+            items={[
+              [
+                "Organization",
+                c.organization_id ? (
+                  <Link to={`/organizations/${c.organization_id}`}>{c.organization_name}</Link>
+                ) : (
+                  <OrphanLabel>No organization</OrphanLabel>
+                ),
+              ],
+              ["Job title", c.job_title],
+              ["Email", <a href={`mailto:${c.email}`}>{c.email}</a>],
+              ["Phone", c.phone ? <span className="mono">{c.phone}</span> : null],
+              ["Status", <StatusBadge status={c.status} />],
+            ]}
+          />
+          <AddedBy record={c} />
+        </>
       }
     >
       <LinkedPanel title="Deals" count={c.deals.length}>

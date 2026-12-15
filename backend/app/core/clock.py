@@ -21,9 +21,13 @@ def today() -> date:
 
 def utc_now() -> datetime:
     """Timestamp for created_at and updated_at, in UTC without time zone."""
-    if _fixed_now is not None:
-        return _fixed_now
-    return datetime.now(UTC).replace(tzinfo=None, microsecond=0)
+    moment = _fixed_now.astimezone(UTC) if _fixed_now is not None else datetime.now(UTC)
+    return moment.replace(tzinfo=None, microsecond=0)
+
+
+def to_local(stored: datetime) -> datetime:
+    """A stored UTC time as the app's local date and time, like now()."""
+    return stored.replace(tzinfo=UTC).astimezone().replace(tzinfo=None)
 
 
 def fix(moment: datetime | None) -> None:

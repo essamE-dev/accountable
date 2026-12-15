@@ -1,13 +1,13 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { ROOT, TEST_DB, expect, test } from "./helpers";
+import { MAYA, ROOT, TEST_DB, expect, signedInHeaders, test, tokenFor } from "./helpers";
 
 const PORT = 8002;
 const BASE = `http://127.0.0.1:${PORT}/api`;
 
 function startBackend(): ChildProcess {
-  return spawn("uv", ["run", "uvicorn", "backend.app.main:app", "--port", String(PORT)], {
+  return spawn("uv", ["run", "uvicorn", "backend.app.main:create_app", "--factory", "--port", String(PORT)], {
     cwd: ROOT,
-    env: { ...process.env, ACCOUNTABLE_DB: TEST_DB },
+    env: { ...process.env, ACCOUNTABLE_MODE: "local", ACCOUNTABLE_DB: TEST_DB },
     stdio: "ignore",
   });
 }
@@ -37,9 +37,10 @@ test("changes survive a backend restart", async () => {
   let server = startBackend();
   try {
     await waitForHealth();
+    const headers = { Authorization: `Bearer ${await tokenFor(MAYA.email, BASE)}` };
     const created = await fetch(`${BASE}/organizations`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { ...headers, "content-type": "application/json" },
       body: JSON.stringify({ name: "Survives Restart Ltd" }),
     });
     expect(created.status).toBe(201);
@@ -49,7 +50,8 @@ test("changes survive a backend restart", async () => {
     server = startBackend();
     await waitForHealth();
 
-    const again = await fetch(`${BASE}/organizations/${id}`);
+    // The token from before the restart still works, so nobody is signed out by one.
+    const again = await fetch(`${BASE}/organizations/${id}`, { headers });
     expect(again.ok).toBe(true);
     expect(((await again.json()) as { name: string }).name).toBe("Survives Restart Ltd");
   } finally {
@@ -58,10 +60,11 @@ test("changes survive a backend restart", async () => {
 });
 
 test("npm run seed brings back the sample data", async ({ page }) => {
-  const created = await page.request.post("/api/organizations", { data: { name: "Gone After Seed Ltd" } });
+  const headers = await signedInHeaders();
+  const created = await page.request.post("/api/organizations", { headers, data: { name: "Gone After Seed Ltd" } });
   expect(created.status()).toBe(201);
-  const firstDeal = (await (await page.request.get("/api/deals")).json())[0] as { id: number };
-  expect((await page.request.delete(`/api/deals/${firstDeal.id}`)).ok()).toBe(true);
+  const firstDeal = (await (await page.request.get("/api/deals", { headers })).json())[0] as { id: number };
+  expect((await page.request.delete(`/api/deals/${firstDeal.id}`, { headers })).ok()).toBe(true);
 
   const npm = process.platform === "win32" ? "npm.cmd" : "npm";
   const output = execFileSync(npm, ["run", "seed"], {
@@ -72,7 +75,7 @@ test("npm run seed brings back the sample data", async ({ page }) => {
   });
   expect(output).toContain("15 organizations");
 
-  const count = async (path: string) => ((await (await page.request.get(`/api${path}`)).json()) as unknown[]).length;
+  const count = async (path: string) => ((await (await page.request.get(`/api${path}`, { headers })).json()) as unknown[]).length;
   expect(await count("/organizations")).toBe(15);
   expect(await count("/contacts")).toBe(40);
   expect(await count("/deals")).toBe(43);

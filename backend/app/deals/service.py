@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import Connection, and_, delete, func, insert, select, update
 
+from backend.app.accounts import authors
 from backend.app.activities import service as activities_service
 from backend.app.core import clock
 from backend.app.core.errors import not_found, require_row
@@ -14,9 +15,9 @@ from .schemas import DealIn, MoveIn
 
 
 def _query():
-    return (
+    query = (
         select(
-            deals,
+            *authors.columns(deals),
             organizations.c.name.label("organization_name"),
             contacts.c.name.label("contact_name"),
         )
@@ -24,6 +25,7 @@ def _query():
         .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
         .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
     )
+    return authors.with_authors(query, deals)
 
 
 def pence_to_pounds(pence: int) -> float:
@@ -31,7 +33,7 @@ def pence_to_pounds(pence: int) -> float:
 
 
 def to_api(row: Any) -> dict[str, Any]:
-    deal = dict(row)
+    deal = authors.to_api(row)
     pence = deal.pop("value_pence")
     deal["value"] = pence_to_pounds(pence)
     deal["expected_value"] = pence_to_pounds(round(pence * deal["probability"] / 100))
@@ -75,7 +77,7 @@ def _check_links(conn: Connection, data: DealIn) -> None:
     require_row(conn, contacts, data.contact_id, "contact_id")
 
 
-def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
+def create_deal(conn: Connection, data: DealIn, person_id: str) -> dict[str, Any]:
     _check_links(conn, data)
     probability = (
         data.probability if data.probability is not None else rules.default_probability(data.stage)
@@ -91,6 +93,8 @@ def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
             probability=probability,
             close_date=data.close_date,
             position=_top_of(conn, data.stage),
+            created_by=person_id,
+            updated_by=person_id,
         )
         .returning(deals.c.id)
     ).scalar_one()
@@ -102,6 +106,7 @@ def _apply_stage_change(
     old: dict[str, Any],
     new_stage: str,
     values: dict[str, Any],
+    person_id: str,
     typed: bool = False,
 ) -> None:
     """Probability, close date and stage-change entry for a save that may change the stage."""
@@ -112,10 +117,10 @@ def _apply_stage_change(
         old["stage"], new_stage, values.get("close_date", old["close_date"]), clock.today()
     )
     if new_stage != old["stage"]:
-        activities_service.add_stage_change(conn, old["id"], old["stage"], new_stage)
+        activities_service.add_stage_change(conn, old["id"], old["stage"], new_stage, person_id)
 
 
-def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict[str, Any]:
+def update_deal(conn: Connection, deal_id: int, data: DealIn, person_id: str) -> dict[str, Any]:
     old = get_deal(conn, deal_id)
     _check_links(conn, data)
     values: dict[str, Any] = {
@@ -126,15 +131,16 @@ def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict[str, Any]:
         "value_pence": data.value_pence,
         "probability": data.probability,
         "close_date": data.close_date,
+        "updated_by": person_id,
     }
-    _apply_stage_change(conn, old, data.stage, values, data.probability_typed)
+    _apply_stage_change(conn, old, data.stage, values, person_id, data.probability_typed)
     if data.stage != old["stage"]:
         values["position"] = _top_of(conn, data.stage, exclude_id=deal_id)
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     return get_deal(conn, deal_id)
 
 
-def move_deal(conn: Connection, deal_id: int, move: MoveIn) -> dict[str, Any]:
+def move_deal(conn: Connection, deal_id: int, move: MoveIn, person_id: str) -> dict[str, Any]:
     """Change a card's stage and place. Never refused for a missing organization or contact."""
     old = get_deal(conn, deal_id)
     column = _column(conn, move.stage, exclude_id=deal_id)
@@ -148,11 +154,16 @@ def move_deal(conn: Connection, deal_id: int, move: MoveIn) -> dict[str, Any]:
     position, renumbered = positions.position_for_drop([p for _, p in column], index)
     if renumbered is not None:
         for card_id, new_position in zip(ids, renumbered, strict=True):
-            conn.execute(update(deals).where(deals.c.id == card_id).values(position=new_position))
+            # Making room isn't a change to the other cards (spec BR-17).
+            conn.execute(
+                update(deals)
+                .where(deals.c.id == card_id)
+                .values(position=new_position, updated_at=deals.c.updated_at)
+            )
 
-    values: dict[str, Any] = {"stage": move.stage, "position": position}
+    values: dict[str, Any] = {"stage": move.stage, "position": position, "updated_by": person_id}
     if move.stage != old["stage"]:
-        _apply_stage_change(conn, old, move.stage, values)
+        _apply_stage_change(conn, old, move.stage, values, person_id)
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     return get_deal(conn, deal_id)
 
@@ -189,5 +200,8 @@ def delete_deal(conn: Connection, deal_id: int) -> None:
     stage_changes, deal_only, shared = _activity_split(deal_id)
     conn.execute(delete(activities).where(stage_changes))
     conn.execute(delete(activities).where(deal_only))
-    conn.execute(update(activities).where(shared).values(deal_id=None))
+    # Losing a link isn't a change to the activity (spec BR-17).
+    conn.execute(
+        update(activities).where(shared).values(deal_id=None, updated_at=activities.c.updated_at)
+    )
     conn.execute(delete(deals).where(deals.c.id == deal_id))

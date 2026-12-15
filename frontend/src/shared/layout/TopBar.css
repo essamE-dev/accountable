@@ -1,0 +1,12 @@
+/* Stays in view as the page scrolls, above the board's tooltips and below the drawer */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 32px;
+  background: var(--page);
+}

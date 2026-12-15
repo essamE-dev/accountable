@@ -26,7 +26,7 @@ test("add, search, sort, edit and delete a deal, and changes survive a reload", 
   await add.getByLabel("Main contact").selectOption({ index: 1 });
   await add.getByLabel("Stage").selectOption({ label: "Proposal" });
   await expect(add.getByLabel("Probability")).toHaveValue("50");
-  await add.getByLabel("Value ($)").fill("15000");
+  await add.getByLabel("Value (£)").fill("15000");
   await add.getByLabel("Close date").fill("2030-06-30");
   await add.getByRole("button", { name: "Save" }).click();
   await expect(add).toBeHidden();

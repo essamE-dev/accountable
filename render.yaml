@@ -1,0 +1,33 @@
+# How Render builds and runs the team's app (spec CMD-6). The steps are in docs/STATUS.md.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # Can't be changed later, so match it to the Supabase project's region before the first deploy
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: checksPass
+    # --ignore-scripts because the only one installs the git hooks, which Render has no use for
+    buildCommand: >-
+      uv sync --locked --no-dev &&
+      npm ci --include=dev --ignore-scripts &&
+      npm run build -w frontend
+    startCommand: >-
+      uv run --no-sync uvicorn backend.app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      # "Today" is the UK's date (spec C8)
+      - key: TZ
+        value: Europe/London
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: NODE_VERSION
+        value: "24.15.0"
+      # Entered in Render's dashboard, never here
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

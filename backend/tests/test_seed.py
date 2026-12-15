@@ -1,15 +1,30 @@
 import itertools
+import runpy
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, time
 
+import pytest
 from sqlalchemy import func, insert, select
 
 from backend.app.core import db, tables
 from backend.app.core.config import db_path
 from backend.app.deals.rules import STAGES
+from backend.app.seed.names import TEAMMATES
 from backend.app.seed.run import reset_to_sample_data
+from backend.tests.conftest import MAYA
 
 TODAY = date(2026, 12, 9)
+TILES = {
+    "open_value": 897000.0,
+    "open_deals": 18,
+    "late_deals": 3,
+    "expected_revenue": 334125.0,
+    "revenue_won": 973500.0,
+    "revenue_won_this_month": 34000.0,
+    "deals_won": 17,
+    "deals_lost": 8,
+    "win_rate": 68,
+}
 
 
 def snapshot():
@@ -139,11 +154,11 @@ def test_reset_brings_back_exactly_the_sample_data_without_deleting_the_file():
 def test_new_database_is_seeded_on_first_start(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from backend.app.main import app
+    from backend.app.main import create_app
 
     monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "brand-new.db"))
     db.dispose_engine()
-    with TestClient(app) as client:
+    with TestClient(create_app(), headers=MAYA) as client:
         assert len(client.get("/api/organizations").json()) == 15
 
 
@@ -158,3 +173,54 @@ def test_no_seeded_activity_is_dated_on_the_day_the_seed_runs():
         sample = build(today)
         late = [a["description"] for a in sample.activities if a["occurred_at"].date() >= today]
         assert late == [], f"{today}: {late}"
+
+
+def test_three_teammates_added_and_last_changed_every_record():
+    reset_to_sample_data()
+    data = snapshot()
+    team = {teammate["id"] for teammate in TEAMMATES}
+    assert len(team) == 3
+    assert {person["id"] for person in data["people"]} == team
+    assert all(person["email"].endswith("@example.com") for person in data["people"])
+    for name in ("organizations", "contacts", "deals", "activities"):
+        assert {row["created_by"] for row in data[name]} == team, name
+        assert {row["updated_by"] for row in data[name]} == team, name
+        assert any(row["created_by"] != row["updated_by"] for row in data[name]), name
+
+
+def test_no_sample_record_is_changed_before_it_was_added_or_after_yesterday():
+    reset_to_sample_data()
+    data = snapshot()
+    for name in ("organizations", "contacts", "deals", "activities"):
+        for row in data[name]:
+            assert row["created_at"] <= row["updated_at"], (name, row["id"])
+            assert row["updated_at"] < datetime.combine(TODAY, time()), (name, row["id"])
+
+
+def test_a_stage_change_in_the_sample_data_was_never_changed():
+    reset_to_sample_data()
+    changes = [a for a in snapshot()["activities"] if a["type"] == "stage_change"]
+    assert all(a["created_by"] == a["updated_by"] for a in changes)
+    assert all(a["created_at"] == a["updated_at"] for a in changes)
+
+
+def test_the_dashboard_figures_are_the_same_as_before_the_sample_had_authors(client):
+    """Copied from the dashboard before this change. A different random sequence would move them."""
+    reset_to_sample_data()
+    assert client.get("/api/dashboard").json()["tiles"] == TILES
+
+
+def test_the_seed_command_refuses_to_run_outside_local_mode(monkeypatch):
+    """It would delete the whole team's work (spec C18)."""
+    reset_to_sample_data()
+    before = snapshot()
+    monkeypatch.delenv("ACCOUNTABLE_MODE")
+    with pytest.raises(SystemExit, match="local"):
+        runpy.run_module("backend.app.seed", run_name="__main__")
+    monkeypatch.setenv("ACCOUNTABLE_MODE", "local")
+    assert snapshot() == before
+
+
+def test_the_seed_command_resets_the_local_database(capsys):
+    runpy.run_module("backend.app.seed", run_name="__main__")
+    assert "15 organizations" in capsys.readouterr().out

@@ -10,6 +10,8 @@ export default mergeConfig(
       setupFiles: ["./src/test/setup.ts"],
       include: ["src/**/*.test.{ts,tsx}"],
       css: false,
+      // Spec TS-2: every test is quick here. CI's machine is too slow to judge.
+      testTimeout: process.env.CI ? 10_000 : 1_000,
       coverage: {
         provider: "v8",
         include: ["src/**/*.{ts,tsx}"],

@@ -1,0 +1,8 @@
+/* The normal text colour, because muted text this small is too faint in light mode (VD-5) */
+.added-by {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}

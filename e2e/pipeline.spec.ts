@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { apiGet, drawer, expect, test } from "./helpers";
+import { apiGet, drawer, expect, signedInHeaders, test } from "./helpers";
 
 type Deal = {
   id: number;
@@ -120,7 +120,7 @@ test("add a deal in a column and it starts at that stage, at the top", async ({ 
   await form.getByLabel("Name").fill("Board-made deal");
   await form.getByLabel("Organization").selectOption({ label: "Atlas Freight" });
   await form.getByLabel("Main contact").selectOption({ index: 1 });
-  await form.getByLabel("Value ($)").fill("9000");
+  await form.getByLabel("Value (£)").fill("9000");
   await form.getByLabel("Close date").fill("2030-01-15");
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toBeHidden();
@@ -191,7 +191,8 @@ test("a card picked up with Space and moved with the arrow keys lands in its new
 
 test("a deal whose organization was deleted shows No organization and can still be dragged", async ({ page }) => {
   const [orphan] = await stageDeals(page, "new");
-  expect((await page.request.delete(`/api/organizations/${orphan.organization_id}`)).ok()).toBe(true);
+  const headers = await signedInHeaders();
+  expect((await page.request.delete(`/api/organizations/${orphan.organization_id}`, { headers })).ok()).toBe(true);
   const [firstProposal] = await stageDeals(page, "proposal");
   await page.goto("/pipeline");
   await expect(card(page, orphan.id)).toContainText("No organization");

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 
+from backend.app.accounts.current import CurrentPerson
 from backend.app.core.db import Conn
 
 from . import service
@@ -14,8 +15,8 @@ def list_deals(conn: Conn):
 
 
 @router.post("", status_code=201)
-def create_deal(data: DealIn, conn: Conn):
-    return service.create_deal(conn, data)
+def create_deal(data: DealIn, conn: Conn, person: CurrentPerson):
+    return service.create_deal(conn, data, person.id)
 
 
 @router.get("/{deal_id}")
@@ -24,13 +25,13 @@ def get_deal(deal_id: int, conn: Conn):
 
 
 @router.put("/{deal_id}")
-def update_deal(deal_id: int, data: DealIn, conn: Conn):
-    return service.update_deal(conn, deal_id, data)
+def update_deal(deal_id: int, data: DealIn, conn: Conn, person: CurrentPerson):
+    return service.update_deal(conn, deal_id, data, person.id)
 
 
 @router.patch("/{deal_id}/move")
-def move_deal(deal_id: int, data: MoveIn, conn: Conn):
-    return service.move_deal(conn, deal_id, data)
+def move_deal(deal_id: int, data: MoveIn, conn: Conn, person: CurrentPerson):
+    return service.move_deal(conn, deal_id, data, person.id)
 
 
 @router.get("/{deal_id}/delete-impact")

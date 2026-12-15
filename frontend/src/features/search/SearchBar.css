@@ -1,0 +1,73 @@
+.search-bar {
+  position: relative;
+  flex: 0 1 47%;
+  max-width: 460px;
+  min-width: 0;
+}
+/* On the page, so it takes a panel's colour. The other search boxes are set into panels. */
+.search-bar .search {
+  width: 100%;
+  height: 40px;
+  background: var(--panel);
+  box-shadow: var(--soft);
+}
+.search-bar .search:focus-within {
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.search-bar .search input {
+  text-overflow: ellipsis;
+}
+.search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  min-width: 400px;
+  max-height: calc(100vh - 90px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--popover);
+  box-shadow: var(--popover-shadow);
+}
+.search-message {
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+/* Headings and details aren't muted, which is too faint in light mode (spec VD-5) */
+.search-heading {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.search-result {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.search-result[aria-selected="true"] {
+  background: var(--green);
+  color: var(--on-fill);
+}
+.search-name,
+.search-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-name {
+  font-weight: 500;
+}
+.search-detail {
+  flex: 0 1 auto;
+  max-width: 50%;
+  font-size: 12px;
+}

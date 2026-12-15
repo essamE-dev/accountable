@@ -178,4 +178,13 @@ describe("ContactPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("ends the details with who added and last changed it", async () => {
+    fakeApi({ ...lists, "GET /contacts/1": contactPage });
+    renderApp("/contacts/1");
+    const details = await screen.findByRole("region", { name: "Details" });
+    expect(details).toHaveTextContent(
+      /Added by Maya Torres, 1 Dec 2026Last changed by Sam Okafor, 2 Dec 2026, 14:30$/,
+    );
+  });
 });

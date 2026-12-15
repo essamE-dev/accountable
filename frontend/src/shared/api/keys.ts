@@ -11,4 +11,5 @@ export const keys = {
   deal: (id: number) => ["deals", id] as const,
   deleteImpact: (type: string, id: number) => ["delete-impact", type, id] as const,
   dashboard: ["dashboard"] as const,
+  search: (text: string) => ["search", text] as const,
 };

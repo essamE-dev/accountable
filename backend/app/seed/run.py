@@ -8,17 +8,20 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, insert
 
-from backend.app.core import clock, db, tables
+from backend.app.core import clock, config, db, tables
 from backend.app.core.migrate import migrate
 from backend.app.deals.rules import DEFAULT_PROBABILITY, OPEN_STAGES, stage_change_text
 
 from . import names
 
 RANDOM_SEED = 20261209
+# Authors have their own sequence, so adding them didn't move any of the other sample data.
+AUTHOR_SEED = 20261215
 OPEN_COUNTS = {"new": 5, "qualified": 5, "proposal": 4, "negotiation": 4}
 WON_COUNT, LOST_COUNT = 17, 8
 STATUSES = ["lead"] * 15 + ["qualified"] * 10 + ["customer"] * 15
 USER_ACTIVITIES = 80
+CHANGED_LATER = 0.4  # the share of records edited since they were added
 UPCOMING_FOLLOW_UPS, OVERDUE_FOLLOW_UPS = 8, 4
 
 
@@ -40,6 +43,7 @@ def _random_day_in_month(rng: random.Random, first: date, today: date) -> date:
 
 @dataclass
 class SampleData:
+    people: list[dict[str, Any]] = field(default_factory=list)
     organizations: list[dict[str, Any]] = field(default_factory=list)
     contacts: list[dict[str, Any]] = field(default_factory=list)
     deals: list[dict[str, Any]] = field(default_factory=list)
@@ -138,7 +142,26 @@ def build(today: date) -> SampleData:
     _add_user_activities(rng, data, today)
     for i, activity in enumerate(data.activities, start=1):
         activity["id"] = i
+    _add_people(data, today)
     return data
+
+
+def _add_people(data: SampleData, today: date) -> None:
+    """Three teammates, who between them added and last changed every record (spec SD-4)."""
+    rng = random.Random(AUTHOR_SEED)
+    joined = min(organization["created_at"] for organization in data.organizations)
+    data.people = [
+        {**teammate, "created_at": joined, "updated_at": joined} for teammate in names.TEAMMATES
+    ]
+    team = [teammate["id"] for teammate in names.TEAMMATES]
+    latest = _at(today - timedelta(days=1), 18)
+    for record in (*data.organizations, *data.contacts, *data.deals, *data.activities):
+        record["created_by"] = record["updated_by"] = rng.choice(team)
+        # Nobody can change a stage-change entry, so it stays as it was added.
+        if record.get("type") != "stage_change" and rng.random() < CHANGED_LATER:
+            record["updated_by"] = rng.choice(team)
+            record["updated_at"] += (latest - record["created_at"]) * rng.random()
+            record["updated_at"] = record["updated_at"].replace(second=0, microsecond=0)
 
 
 def _stage_history(rng: random.Random, deal: dict[str, Any], today: date) -> list[dict[str, Any]]:
@@ -230,23 +253,27 @@ def load(conn: Connection, data: SampleData) -> None:
     for table in reversed(tables.ALL_TABLES):
         conn.execute(delete(table))
     for table, rows in (
+        (tables.people, data.people),
         (tables.organizations, data.organizations),
         (tables.contacts, data.contacts),
         (tables.deals, data.deals),
         (tables.activities, data.activities),
     ):
         conn.execute(insert(table), rows)
+    db.move_id_counters_on(conn, tables.RECORD_TABLES)
 
 
 def reset_to_sample_data() -> SampleData:
-    """Bring the tables up to date, then empty and refill them."""
+    """Bring the local tables up to date, then empty and refill them, without deleting the file."""
+    if not config.is_local():
+        # On Supabase this would delete the whole team's work (spec C18).
+        raise config.SettingsError("The sample data reset only works in local mode: npm run seed")
     migrate()
-    return fill_with_sample_data()
-
-
-def fill_with_sample_data() -> SampleData:
-    """Empty and refill every table in one transaction, without deleting the file."""
-    data = build(clock.today())
     with db.get_engine().begin() as conn:
-        load(conn, data)
+        return fill_with_sample_data(conn)
+
+
+def fill_with_sample_data(conn: Connection) -> SampleData:
+    data = build(clock.today())
+    load(conn, data)
     return data

@@ -1,6 +1,7 @@
-// PreToolUse hook for the ui-check subagent: screenshots may only be saved under a plain file
-// name, which the Playwright MCP server writes into .playwright-mcp/. A name with a folder in it
-// (/, \ or ..) is refused, and the reason goes back to the agent so it can retry with a plain name.
+// PreToolUse hook for the ui-check subagent: screenshots may only be saved straight into
+// .playwright-mcp/, which git ignores. The Playwright MCP server puts a plain name in the repo
+// root, so the folder has to be in the name. Any other name is refused, and the reason goes back
+// to the agent so it can retry. No name at all is fine: the server then uses .playwright-mcp/.
 
 const input = JSON.parse(
   await new Promise((resolve) => {
@@ -11,15 +12,15 @@ const input = JSON.parse(
 
 const filename = input.tool_input?.filename;
 
-if (typeof filename === "string" && /[/\\]|\.\./.test(filename)) {
+if (typeof filename === "string" && !/^\.playwright-mcp\/[\w-][\w.-]*$/.test(filename)) {
   console.log(
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
         permissionDecisionReason:
-          `Screenshot name "${filename}" contains a path. Pass a plain file name such as ` +
-          "dashboard-light.png; the Playwright MCP server saves it in .playwright-mcp/.",
+          `Screenshot name "${filename}" isn't directly in .playwright-mcp/. Pass a name such as ` +
+          ".playwright-mcp/dashboard-light.png.",
       },
     }),
   );

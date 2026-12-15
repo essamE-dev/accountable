@@ -117,13 +117,13 @@ def test_sixty_drops_in_the_same_gap_keep_their_order(client, make):
     bottom = make.deal(org["id"], contact["id"], name="B", stage="qualified")
     top = make.deal(org["id"], contact["id"], name="A", stage="qualified")
     expected = ["A", "B"]
+    below = bottom
     for i in range(60):
         dropped = make.deal(org["id"], contact["id"], name=f"d{i}", stage="new")
-        below = next(d for d in client.get("/api/deals").json() if d["name"] == expected[1])
         move(client, dropped["id"], "qualified", before_id=top["id"], after_id=below["id"])
         expected.insert(1, f"d{i}")
+        below = dropped
     assert column(client, "qualified") == expected
-    assert bottom["id"] != top["id"]
 
 
 def test_put_keeps_a_typed_probability_when_the_stage_changes(client, make):

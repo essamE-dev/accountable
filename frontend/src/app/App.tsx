@@ -1,6 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, type RouteObject, createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { SignInGate } from "@/features/accounts/SignInGate";
+import { UserMenu } from "@/features/accounts/UserMenu";
+import { SessionProvider, createSession, useSession } from "@/features/accounts/session";
+import { SearchBar } from "@/features/search/SearchBar";
+import { TopBar } from "@/shared/layout/TopBar";
 import { Sidebar } from "@/shared/layout/Sidebar";
 import { DashboardPage } from "@/features/dashboard/DashboardPage";
 import { OrganizationsPage } from "@/features/organizations/OrganizationsPage";
@@ -16,14 +21,28 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 0, refetchOnWindowFocus: false, retry: false } },
 });
 
-function Layout() {
+const session = createSession(() => queryClient.clear());
+
+function Frame() {
+  const { local } = useSession();
   return (
     <div className="shell">
-      <Sidebar />
-      <main className="main">
-        <Outlet />
-      </main>
+      <Sidebar local={local} />
+      <div className="content">
+        <TopBar search={<SearchBar />} menu={<UserMenu />} />
+        <main className="main">
+          <Outlet />
+        </main>
+      </div>
     </div>
+  );
+}
+
+function Layout() {
+  return (
+    <SignInGate>
+      <Frame />
+    </SignInGate>
   );
 }
 
@@ -51,7 +70,9 @@ const router = createBrowserRouter(routes);
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <SessionProvider session={session}>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </QueryClientProvider>
   );
 }

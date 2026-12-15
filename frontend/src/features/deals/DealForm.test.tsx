@@ -106,9 +106,9 @@ describe("DealForm", () => {
         onCancel={() => {}}
       />,
     );
-    await userEvent.type(screen.getByLabelText("Value ($)"), "-5");
+    await userEvent.type(screen.getByLabelText("Value (£)"), "-5");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
-    expect(screen.getByLabelText("Value ($)")).toHaveAccessibleDescription(MESSAGES.value);
+    expect(screen.getByLabelText("Value (£)")).toHaveAccessibleDescription(MESSAGES.value);
   });
 
   it("sends a full deal", async () => {
@@ -124,7 +124,7 @@ describe("DealForm", () => {
     await userEvent.type(screen.getByLabelText("Name"), "Licence");
     await userEvent.selectOptions(screen.getByLabelText("Organization"), "Bolt Inc");
     await userEvent.selectOptions(screen.getByLabelText("Main contact"), "Priya Raman");
-    await userEvent.type(screen.getByLabelText("Value ($)"), "12,500");
+    await userEvent.type(screen.getByLabelText("Value (£)"), "12,500");
     await userEvent.type(screen.getByLabelText("Close date"), "2027-01-31");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onSubmit).toHaveBeenCalledWith({

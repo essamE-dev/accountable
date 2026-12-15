@@ -1,7 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { SIGNED_OUT, apiGet, expect, test } from "./helpers";
 
-test("the app opens on the dashboard with every section in the sidebar", async ({ page }) => {
+test.use({ storageState: SIGNED_OUT });
+
+test("the app starts signed out, and one click opens the dashboard and every section", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   for (const name of ["Organizations", "Contacts", "Deals", "Pipeline"]) {
     await page.getByRole("link", { name, exact: true }).click();
@@ -16,6 +19,7 @@ test("fonts load with requests to Google blocked", async ({ page }) => {
     return route.abort();
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   // Ask the browser to load each brand face; each must come from the bundled files.
   const loaded = await page.evaluate(async () => {
@@ -29,7 +33,10 @@ test("fonts load with requests to Google blocked", async ({ page }) => {
 
 test("at 1024px wide every page fits with no sideways scroll of the page", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 800 });
-  const deal = (await (await page.request.get("/api/deals")).json())[0] as { id: number; organization_id: number; contact_id: number };
+  const deal = (await apiGet<{ id: number; organization_id: number; contact_id: number }[]>(page, "/deals"))[0];
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
   const paths = [
     "/",
     "/organizations",
@@ -46,5 +53,10 @@ test("at 1024px wide every page fits with no sideways scroll of the page", async
     await page.waitForLoadState("networkidle");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, `${path} scrolls sideways`).toBeLessThanOrEqual(0);
+    await expect(page.getByRole("button", { name: /^Your menu/ })).toBeInViewport({ ratio: 1 });
   }
+  const searchWidth = async () => (await page.getByRole("search").boundingBox())!.width;
+  const narrow = await searchWidth();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(narrow).toBeLessThan(await searchWidth());
 });

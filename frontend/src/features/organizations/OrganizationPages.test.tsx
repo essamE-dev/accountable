@@ -147,4 +147,13 @@ describe("OrganizationPage", () => {
     );
     await waitFor(() => expect(router.state.location.pathname).toBe("/organizations"));
   });
+
+  it("ends the details with who added and last changed it", async () => {
+    fakeApi({ ...lists, "GET /organizations/1": organizationPage });
+    renderApp("/organizations/1");
+    const details = await screen.findByRole("region", { name: "Details" });
+    expect(details).toHaveTextContent(
+      /Added by Maya Torres, 1 Dec 2026Last changed by Sam Okafor, 2 Dec 2026, 14:30$/,
+    );
+  });
 });

@@ -4,6 +4,7 @@ import { TimelinePanel } from "@/features/activities/TimelinePanel";
 import { DetailList, RecordLayout } from "@/shared/layout/RecordLayout";
 import { PageState } from "@/shared/layout/PageState";
 import { StageBadge } from "@/shared/ui/Badges";
+import { AddedBy } from "@/shared/ui/AddedBy";
 import { DeleteFlow } from "@/shared/ui/DeleteFlow";
 import { Money } from "@/shared/ui/Money";
 import { OrphanLabel } from "@/shared/ui/Badges";
@@ -30,31 +31,34 @@ export function DealPage() {
       onEdit={() => setEditing(true)}
       onDelete={() => setDeleting(true)}
       details={
-        <DetailList
-          items={[
-            ["Stage", <StageBadge stage={d.stage} />],
-            ["Value", <Money value={d.value} />],
-            ["Probability", <span className="mono">{d.probability}%</span>],
-            ["Expected revenue", <Money value={d.expected_value} />],
-            ["Close date", <CloseDate deal={d} />],
-            [
-              "Organization",
-              d.organization_id ? (
-                <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
-              ) : (
-                <OrphanLabel>No organization</OrphanLabel>
-              ),
-            ],
-            [
-              "Main contact",
-              d.contact_id ? (
-                <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link>
-              ) : (
-                <OrphanLabel>No main contact</OrphanLabel>
-              ),
-            ],
-          ]}
-        />
+        <>
+          <DetailList
+            items={[
+              ["Stage", <StageBadge stage={d.stage} />],
+              ["Value", <Money value={d.value} />],
+              ["Probability", <span className="mono">{d.probability}%</span>],
+              ["Expected revenue", <Money value={d.expected_value} />],
+              ["Close date", <CloseDate deal={d} />],
+              [
+                "Organization",
+                d.organization_id ? (
+                  <Link to={`/organizations/${d.organization_id}`}>{d.organization_name}</Link>
+                ) : (
+                  <OrphanLabel>No organization</OrphanLabel>
+                ),
+              ],
+              [
+                "Main contact",
+                d.contact_id ? (
+                  <Link to={`/contacts/${d.contact_id}`}>{d.contact_name}</Link>
+                ) : (
+                  <OrphanLabel>No main contact</OrphanLabel>
+                ),
+              ],
+            ]}
+          />
+          <AddedBy record={d} />
+        </>
       }
     >
       <TimelinePanel entries={d.timeline} dealId={d.id} />

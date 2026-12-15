@@ -2,7 +2,17 @@ import type { StageKey, StatusKey } from "@/shared/lib/stages";
 
 /** Record shapes returned by the API, shared by every feature. Money is in pounds. */
 
-export type Organization = {
+/** Who added and last changed a record, by the name to show. Null if nobody was recorded. */
+export type Authored = {
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
+};
+
+export type Person = { id: string; name: string | null; email: string; initials: string };
+
+export type Organization = Authored & {
   id: number;
   name: string;
   website: string | null;
@@ -14,7 +24,7 @@ export type Organization = {
   open_value: number;
 };
 
-export type Contact = {
+export type Contact = Authored & {
   id: number;
   name: string;
   email: string;
@@ -25,7 +35,7 @@ export type Contact = {
   status: StatusKey;
 };
 
-export type Deal = {
+export type Deal = Authored & {
   id: number;
   name: string;
   organization_id: number | null;
@@ -43,7 +53,7 @@ export type Deal = {
 
 export type ActivityType = "note" | "call" | "email" | "stage_change";
 
-export type TimelineEntry = {
+export type TimelineEntry = Authored & {
   id: number;
   type: ActivityType;
   description: string;

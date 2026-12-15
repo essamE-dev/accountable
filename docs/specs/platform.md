@@ -18,11 +18,11 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 - [SD-1] 80 activities over the past 12 months, a mix of notes, calls and emails, some on a contact only, some on a deal only, some on both. About 8 with follow-ups due in the next two weeks and 4 overdue.
 - [SD-1] Stage-change entries for every deal that has moved past New, in a believable order, so the funnel and timelines look real.
 
-- [SD-4] Three made-up teammates, with names and `example.com` emails, who between them added and last changed all of it. In local mode they can sign in. On Supabase they're only names on the sample records, and nobody can sign in as them.
+- [SD-4] Three made-up teammates, Maya Torres, Daniel Osei and Rebecca Lindqvist, with `example.com` emails, who between them added and last changed all of it. In local mode they can sign in. On Supabase they're only names on the sample records, and nobody can sign in as them.
 
 [SD-3] The seed runs on its own when the database is new, and `npm run seed` empties the local tables and fills them again with the sample data, without deleting the file, so it works while the app is running.
 
-[SD-5] A database is new if it had no Accountable tables before this start. That's the same on SQLite and Supabase, so a team that deletes all the sample records never gets them back on a restart. Records added after the seed get the next free ID on both.
+[SD-5] A database is new if it had no Accountable tables before this start; anything else in it, such as Supabase's own tables, doesn't count. That's the same on SQLite and Supabase, so a team that deletes all the sample records never gets them back on a restart. Records added after the seed get the next free ID on both.
 
 ## API
 
@@ -68,7 +68,7 @@ Frontend libraries: React Router (pages), TanStack Query (loading and saving dat
 
 - [CMD-1] `npm run dev` runs Accountable in local mode (C13), with no settings and no internet needed. It runs `uv run` for the backend on port 8000 and Vite on port 5173 together (with `concurrently`). Vite forwards `/api` to the backend. Open `http://localhost:5173`.
 - [CMD-1] `npm test` runs pytest, then Vitest, then Playwright, and fails if any fail or if unit test coverage of the backend or the frontend is below 80%. It uses its own ports (8001, 5174) and database, so it can run beside `npm run dev`.
-- [CMD-1] `npm run check` runs every check and fails if any fails: Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules) and `tsc` for the frontend; a check that no colour value appears in `frontend/src` outside `tokens.css` (`scripts/check-colours.mjs`, see VD-4); `ruff format`, `ruff check` and `ty` for the backend; a cyclomatic complexity of at most 15 per function (ESLint `complexity`, ruff `C901`); gitleaks across the files and git history, allowing the git-ignored `.env`; then `npm test`. `npm run check:quick` runs the same without the end-to-end tests.
+- [CMD-1] `npm run check` runs every check and fails if any fails: Prettier, ESLint (recommended TypeScript, React Hooks and accessibility rules) and `tsc` for the frontend; a check that no colour value appears in `frontend/src` outside `tokens.css` (`scripts/check-colours.mjs`, see VD-4); `ruff format`, `ruff check` and `ty` for the backend; a cyclomatic complexity of at most 15 per function (ESLint `complexity`, ruff `C901`); gitleaks across the files and git history, allowing the git-ignored `.env` and `test-results/` (recordings of failed end-to-end tests, which hold local mode's made-up tokens); then `npm test`. `npm run check:quick` runs the same without the end-to-end tests.
 - [CMD-1] `npm run format` fixes the formatting (Prettier for the frontend, `ruff format` for the backend).
 - [CMD-1] `npm run seed` resets the local database to the sample data (C18).
 - [CMD-4] `npm start` builds the frontend and runs the app the way Render does, against Supabase, with the settings in `.env`. Open `http://localhost:8080` (`PORT` changes it). It works on the team's real data, and its migrations change the real database.
@@ -77,7 +77,7 @@ Frontend libraries: React Router (pages), TanStack Query (loading and saving dat
 
 ## Settings
 
-[CMD-5] Outside local mode the app needs three settings. They're in `.env` on a computer (git-ignored) and entered in Render's dashboard there. If any is missing, the app stops at start-up and names it, without printing any values.
+[CMD-5] Outside local mode the app needs three settings. They're in `.env` on a computer (git-ignored) and entered in Render's dashboard there. If any is missing, the app stops at start-up and names it, without printing any values. The connection to the database is always encrypted, unless `DATABASE_URL` sets its own `sslmode`.
 
 | Setting | What it is |
 |---|---|
@@ -89,7 +89,7 @@ Frontend libraries: React Router (pages), TanStack Query (loading and saving dat
 
 [CMD-6] Accountable runs on Render's free plan as one web service, at its `onrender.com` address, described by `render.yaml`:
 
-- FastAPI serves the built frontend and the API from the same address. Opening or refreshing any page's address, such as `/deals/3`, works.
+- FastAPI serves the built frontend and the API from the same address. Opening or refreshing any page's address, such as `/deals/3`, works. The browser checks for a new version of the page on every visit. A built file that no longer exists is a `404`.
 - Migrations run when it starts (DM-8), and the first start fills the database with the sample data (SD-5).
 - `render.yaml` lists the three settings by name without their values, sets `TZ` to `Europe/London` (C8), and uses `GET /api/health` as the health check.
 - A push to `main` deploys once CI passes.

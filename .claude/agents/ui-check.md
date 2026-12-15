@@ -19,7 +19,7 @@ You check the running Accountable app in a browser with the Playwright MCP serve
 ## Rules
 
 - Don't edit, create or delete any project file. Your only output files are screenshots.
-- Save every screenshot in `.playwright-mcp/` (git ignores it). Pass `browser_take_screenshot` a plain file name such as `dashboard-light.png`; the Playwright MCP server writes it to `.playwright-mcp/`. Never save one anywhere else.
+- Save every screenshot in `.playwright-mcp/` (git ignores it). Pass `browser_take_screenshot` a name that starts with that folder, such as `.playwright-mcp/dashboard-light.png`; a plain name would land in the repo root. Never save one anywhere else.
 - Only check the app in local mode, where the data and the people are made up. Never type an email or password: local mode fills them in for you. If they aren't filled in, the app may be using the team's real data, so say so and stop.
 - Don't change data you didn't make. Opening forms and dialogs to look at them is fine; close them without saving. Don't delete anything.
 - Don't start or stop servers. If the app isn't reachable, say so and stop.
@@ -48,7 +48,7 @@ If the sign-in screen, the user menu or the search is missing, report it under "
 
 On each page:
 
-1. Take a screenshot (name it `<page>-<light|dark>.png`), and a `browser_snapshot` for the structure and text.
+1. Take a screenshot (name it `.playwright-mcp/<page>-<light|dark>.png`), and a `browser_snapshot` for the structure and text.
 2. Look at the screenshot itself (Read the PNG) and compare it to the brand and the spec:
    - fonts: Instrument Sans for headings and body, Instrument Serif only for accents, JetBrains Mono for numbers and identifiers;
    - colours and surfaces: the brand colours, page background and panel colours for the mode; small text uses the darker or lighter versions the spec gives;

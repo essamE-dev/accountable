@@ -31,6 +31,13 @@ describe("DashboardPage", () => {
     );
   });
 
+  it("says who added each recent activity", async () => {
+    fakeApi({ ...lists, "GET /dashboard": dashboard });
+    renderApp("/");
+    const recent = await screen.findByRole("region", { name: "Recent activity" });
+    expect(recent).toHaveTextContent("by Maya Torres");
+  });
+
   it("ticks a follow-up done", async () => {
     const api = fakeApi({
       ...lists,

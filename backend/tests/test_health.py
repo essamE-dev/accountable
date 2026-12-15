@@ -1,10 +1,4 @@
-from fastapi.testclient import TestClient
-
-from backend.app.main import app
-
-
-def test_health_returns_ok():
-    with TestClient(app) as client:
-        response = client.get("/api/health")
+def test_health_returns_ok_without_signing_in(anonymous):
+    response = anonymous.get("/api/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}

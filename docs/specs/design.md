@@ -75,8 +75,8 @@ Small text on light backgrounds uses the darker versions in decision C2, and on 
 
 - The initials button is Sea Green with Midnight text.
 - The search dropdown and the user menu are panels: rounded, no outline, with a soft shadow. They're white in light mode. In dark mode they're `#0B3140`, the same as a lifted card, so they stand out from the black panels they open over.
-- The highlighted search result or menu item is Sea Green with Midnight text, like the current page in the sidebar.
-- All their text, and the sign-in screen's, is at least 4.5:1 in both modes. Muted text doesn't reach that in light mode, so secondary lines such as a result's detail use the normal text colour at a smaller size.
+- The highlighted search result or menu item is Sea Green with Midnight text, like the current page in the sidebar. The current theme's name and tick are the small-text Sea Green for the mode (C2, C12).
+- All their text, the sign-in screen's, and the "Added by" and "Last changed by" lines, is at least 4.5:1 in both modes. Muted text doesn't reach that in light mode, so secondary lines such as a result's detail use the normal text colour at a smaller size.
 
 [VD-4] Every colour is a token in one file (`frontend/src/shared/styles/tokens.css`), with the light values as the default and the dark values in one block that applies when the app is dark, whether by choice or through System. Components, charts and the stage and activity colours use the tokens, never their own colour values, so there are no dark mode overrides scattered through the code. Light mode looks exactly as it did before dark mode, apart from the top bar and what's in it.
 

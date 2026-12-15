@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 
+from backend.app.accounts.current import CurrentPerson
 from backend.app.core.db import Conn
 
 from . import service
@@ -14,8 +15,8 @@ def list_organizations(conn: Conn):
 
 
 @router.post("", status_code=201)
-def create_organization(data: OrganizationIn, conn: Conn):
-    return service.create_organization(conn, data.model_dump())
+def create_organization(data: OrganizationIn, conn: Conn, person: CurrentPerson):
+    return service.create_organization(conn, data.model_dump(), person.id)
 
 
 @router.get("/{organization_id}")
@@ -24,8 +25,10 @@ def get_organization(organization_id: int, conn: Conn):
 
 
 @router.put("/{organization_id}")
-def update_organization(organization_id: int, data: OrganizationIn, conn: Conn):
-    return service.update_organization(conn, organization_id, data.model_dump())
+def update_organization(
+    organization_id: int, data: OrganizationIn, conn: Conn, person: CurrentPerson
+):
+    return service.update_organization(conn, organization_id, data.model_dump(), person.id)
 
 
 @router.get("/{organization_id}/delete-impact")

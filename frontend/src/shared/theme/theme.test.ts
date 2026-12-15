@@ -3,14 +3,24 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { MODE_ATTRIBUTE, MODE_KEY, applyMode, readMode, saveMode, useMode } from "./theme";
+import { fakeDevice } from "@/test/device";
+import {
+  THEME_ATTRIBUTE,
+  THEME_KEY,
+  applyTheme,
+  followDevice,
+  readTheme,
+  saveTheme,
+  useTheme,
+} from "./theme";
 
 const root = document.documentElement;
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
-  root.removeAttribute(MODE_ATTRIBUTE);
+  root.removeAttribute(THEME_ATTRIBUTE);
 });
 
 /** As when site data is blocked: every read and write throws. */
@@ -22,69 +32,104 @@ function blockStorage() {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
 }
 
-describe("readMode", () => {
-  it("is light with nothing saved", () => {
-    expect(readMode()).toBe("light");
+const expectDark = () => expect(root.getAttribute(THEME_ATTRIBUTE)).toBe("dark");
+const expectLight = () => expect(root.hasAttribute(THEME_ATTRIBUTE)).toBe(false);
+
+describe("readTheme", () => {
+  it("is light with nothing saved, whatever the device is set to", () => {
+    fakeDevice(true);
+    expect(readTheme()).toBe("light");
   });
 
   it("is light with an unknown value saved", () => {
-    localStorage.setItem(MODE_KEY, "sepia");
-    expect(readMode()).toBe("light");
+    localStorage.setItem(THEME_KEY, "sepia");
+    expect(readTheme()).toBe("light");
   });
 
   it("is light when storage is blocked", () => {
-    localStorage.setItem(MODE_KEY, "dark");
+    localStorage.setItem(THEME_KEY, "dark");
     blockStorage();
-    expect(readMode()).toBe("light");
+    expect(readTheme()).toBe("light");
   });
 
-  it("is dark when dark is saved", () => {
-    localStorage.setItem(MODE_KEY, "dark");
-    expect(readMode()).toBe("dark");
+  it("still counts a choice of dark made with the old sidebar switch (C11)", () => {
+    localStorage.setItem("accountable-mode", "dark");
+    expect(readTheme()).toBe("dark");
   });
 });
 
-describe("saveMode", () => {
-  it("stores the choice", () => {
-    saveMode("dark");
-    expect(localStorage.getItem(MODE_KEY)).toBe("dark");
-    saveMode("light");
-    expect(localStorage.getItem(MODE_KEY)).toBe("light");
+describe("saveTheme", () => {
+  it.each(["light", "dark", "system"] as const)("remembers %s", (choice) => {
+    saveTheme(choice);
+    expect(readTheme()).toBe(choice);
   });
 
   it("doesn't throw when storage is blocked", () => {
     blockStorage();
-    expect(() => saveMode("dark")).not.toThrow();
+    expect(() => saveTheme("dark")).not.toThrow();
   });
 });
 
-describe("applyMode", () => {
+describe("applyTheme", () => {
   it("sets and removes data-theme on <html>", () => {
-    applyMode("dark");
-    expect(root.getAttribute(MODE_ATTRIBUTE)).toBe("dark");
-    applyMode("light");
-    expect(root.hasAttribute(MODE_ATTRIBUTE)).toBe(false);
+    applyTheme("dark");
+    expectDark();
+    applyTheme("light");
+    expectLight();
+  });
+
+  it("uses the device's setting for System", () => {
+    fakeDevice(true);
+    applyTheme("system");
+    expectDark();
+    fakeDevice(false);
+    applyTheme("system");
+    expectLight();
   });
 });
 
-describe("useMode", () => {
-  it("starts from the saved mode, then applies and saves a change", () => {
-    localStorage.setItem(MODE_KEY, "dark");
-    const { result } = renderHook(() => useMode());
+describe("followDevice", () => {
+  it("changes with the device while System is chosen", () => {
+    const setDevice = fakeDevice(false);
+    saveTheme("system");
+    followDevice();
+    setDevice(true);
+    expectDark();
+    setDevice(false);
+    expectLight();
+  });
+
+  it("leaves Light and Dark alone", () => {
+    const setDevice = fakeDevice(false);
+    followDevice();
+    saveTheme("light");
+    setDevice(true);
+    expectLight();
+    saveTheme("dark");
+    applyTheme("dark");
+    setDevice(false);
+    expectDark();
+  });
+});
+
+describe("useTheme", () => {
+  it("starts from the saved choice, then applies and saves a change", () => {
+    localStorage.setItem(THEME_KEY, "dark");
+    const { result } = renderHook(() => useTheme());
     expect(result.current[0]).toBe("dark");
 
     act(() => result.current[1]("light"));
     expect(result.current[0]).toBe("light");
-    expect(root.hasAttribute(MODE_ATTRIBUTE)).toBe(false);
-    expect(localStorage.getItem(MODE_KEY)).toBe("light");
+    expectLight();
+    expect(localStorage.getItem(THEME_KEY)).toBe("light");
   });
 
   it("still switches when storage is blocked", () => {
     blockStorage();
-    const { result } = renderHook(() => useMode());
+    const { result } = renderHook(() => useTheme());
     act(() => result.current[1]("dark"));
     expect(result.current[0]).toBe("dark");
-    expect(root.getAttribute(MODE_ATTRIBUTE)).toBe("dark");
+    expectDark();
   });
 });
 
@@ -96,27 +141,32 @@ describe("index.html's inline script", () => {
   const script = /<script>([\s\S]*?)<\/script>/.exec(readFileSync(indexHtml, "utf8"))?.[1] ?? "";
   // Runs it as the browser does, before the app's own code.
   const runScript = () => new Function(script)();
+  const result = (run: () => void) => {
+    root.removeAttribute(THEME_ATTRIBUTE);
+    run();
+    return root.getAttribute(THEME_ATTRIBUTE);
+  };
 
-  it("uses the same storage key and attribute as theme.ts", () => {
-    expect(script).toContain(`"${MODE_KEY}"`);
-    expect(script).toContain(`"${MODE_ATTRIBUTE}"`);
-  });
-
-  it("turns <html> dark when dark is saved", () => {
-    saveMode("dark");
-    runScript();
-    expect(root.getAttribute(MODE_ATTRIBUTE)).toBe("dark");
-  });
-
-  it("leaves <html> light when light is saved", () => {
-    saveMode("light");
-    runScript();
-    expect(root.hasAttribute(MODE_ATTRIBUTE)).toBe(false);
-  });
+  it.each([
+    ["light", false, null],
+    ["light", true, null],
+    ["dark", false, "dark"],
+    ["dark", true, "dark"],
+    ["system", false, null],
+    ["system", true, "dark"],
+  ] as const)(
+    "agrees with theme.ts on %s when the device being dark is %s",
+    (choice, dark, want) => {
+      fakeDevice(dark);
+      saveTheme(choice);
+      expect(result(runScript)).toBe(want);
+      expect(result(() => applyTheme(readTheme()))).toBe(want);
+    },
+  );
 
   it("stays light without throwing when storage is blocked", () => {
     blockStorage();
     expect(runScript).not.toThrow();
-    expect(root.hasAttribute(MODE_ATTRIBUTE)).toBe(false);
+    expectLight();
   });
 });

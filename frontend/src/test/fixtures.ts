@@ -1,4 +1,11 @@
-import type { Contact, Deal, Organization, TimelineEntry } from "@/shared/api/types";
+import type { Authored, Contact, Deal, Organization, TimelineEntry } from "@/shared/api/types";
+
+const authored: Authored = {
+  created_at: "2026-12-01T09:00:00",
+  updated_at: "2026-12-02T14:30:00",
+  created_by: "Maya Torres",
+  updated_by: "Sam Okafor",
+};
 
 export const org = (id: number, name: string, industry: string | null = null): Organization => ({
   id,
@@ -10,6 +17,7 @@ export const org = (id: number, name: string, industry: string | null = null): O
   deal_count: 0,
   open_deal_count: 0,
   open_value: 0,
+  ...authored,
 });
 
 export const contact = (
@@ -26,6 +34,7 @@ export const contact = (
   organization_id,
   organization_name,
   status: "lead",
+  ...authored,
 });
 
 export const deal = (id: number, name: string, fields: Partial<Deal> = {}): Deal => ({
@@ -42,6 +51,7 @@ export const deal = (id: number, name: string, fields: Partial<Deal> = {}): Deal
   close_date: "2027-01-31",
   position: 1,
   is_late: false,
+  ...authored,
   ...fields,
 });
 
@@ -58,5 +68,6 @@ export const entry = (id: number, fields: Partial<TimelineEntry> = {}): Timeline
   follow_up_done: false,
   from_stage: null,
   to_stage: null,
+  ...authored,
   ...fields,
 });

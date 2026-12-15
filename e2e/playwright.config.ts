@@ -24,10 +24,10 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: "uv run uvicorn backend.app.main:app --port 8001",
+      command: "uv run uvicorn backend.app.main:create_app --factory --port 8001",
       cwd: root,
       url: "http://127.0.0.1:8001/api/health",
-      env: { ACCOUNTABLE_DB: testDb },
+      env: { ACCOUNTABLE_MODE: "local", ACCOUNTABLE_DB: testDb },
       reuseExistingServer: false,
       timeout: 60_000,
     },

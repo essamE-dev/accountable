@@ -93,4 +93,26 @@ describe("Timeline", () => {
     renderTimeline({ entries: [] });
     expect(screen.getByText("No activity yet.")).toBeInTheDocument();
   });
+
+  it("says who added each entry, and who changed it if that was someone else", () => {
+    const by = (id: number, created_by: string | null, updated_by: string | null) =>
+      entry(id, { created_by, updated_by, occurred_at: `2026-12-0${id}T10:00:00` });
+    renderTimeline({
+      entries: [
+        by(5, "Maya Torres", "Maya Torres"),
+        by(4, "Maya Torres", "Sam Okafor"),
+        by(3, null, null),
+        by(2, null, "Sam Okafor"),
+        { ...by(1, "Sam Okafor", "Sam Okafor"), type: "stage_change" },
+      ],
+    });
+    const [same, other, unknown, old, stage] = screen.getAllByRole("listitem");
+    expect(same).toHaveTextContent("by Maya Torres");
+    expect(same).not.toHaveTextContent("changed by");
+    expect(other).toHaveTextContent(/by Maya Torres.*changed by Sam Okafor/);
+    expect(unknown).toHaveTextContent("Added by: Not recorded");
+    expect(unknown).not.toHaveTextContent("changed by");
+    expect(old).toHaveTextContent(/Added by: Not recorded.*changed by Sam Okafor/);
+    expect(stage).toHaveTextContent("by Sam Okafor");
+  });
 });

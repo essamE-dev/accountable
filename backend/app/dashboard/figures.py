@@ -154,7 +154,7 @@ def _follow_ups(conn: Connection, today: date) -> dict[str, list[dict[str, Any]]
         .where(pending, activities.c.follow_up_date <= today + timedelta(days=UPCOMING_DAYS))
         .order_by(activities.c.follow_up_date, activities.c.id)
     )
-    entries = [dict(row) for row in conn.execute(query).mappings()]
+    entries = activities_service.read_entries(conn, query)
     return {
         "overdue": [e for e in entries if e["follow_up_date"] < today],
         "upcoming": [e for e in entries if e["follow_up_date"] >= today],

@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import Connection, delete, func, insert, select, update
 
+from backend.app.accounts import authors
 from backend.app.activities import service as activities_service
 from backend.app.contacts import service as contacts_service
 from backend.app.core.errors import not_found
@@ -19,8 +20,8 @@ def _query():
     def count(table, condition):
         return select(func.count()).select_from(table).where(condition).scalar_subquery()
 
-    return select(
-        organizations,
+    query = select(
+        *authors.columns(organizations),
         count(contacts, contacts.c.organization_id == org_id).label("contact_count"),
         count(deals, deals.c.organization_id == org_id).label("deal_count"),
         count(deals, open_deal).label("open_deal_count"),
@@ -29,10 +30,11 @@ def _query():
         .scalar_subquery()
         .label("open_pence"),
     )
+    return authors.with_authors(query, organizations)
 
 
 def _to_api(row: Any) -> dict[str, Any]:
-    org = dict(row)
+    org = authors.to_api(row)
     org["open_value"] = deals_service.pence_to_pounds(org.pop("open_pence"))
     return org
 
@@ -59,19 +61,23 @@ def organization_page(conn: Connection, organization_id: int) -> dict[str, Any]:
     return org
 
 
-def create_organization(conn: Connection, values: dict[str, Any]) -> dict[str, Any]:
+def create_organization(conn: Connection, values: dict[str, Any], person_id: str) -> dict[str, Any]:
     new_id = conn.execute(
-        insert(organizations).values(**values).returning(organizations.c.id)
+        insert(organizations)
+        .values(**values, created_by=person_id, updated_by=person_id)
+        .returning(organizations.c.id)
     ).scalar_one()
     return get_organization(conn, new_id)
 
 
 def update_organization(
-    conn: Connection, organization_id: int, values: dict[str, Any]
+    conn: Connection, organization_id: int, values: dict[str, Any], person_id: str
 ) -> dict[str, Any]:
     get_organization(conn, organization_id)
     conn.execute(
-        update(organizations).where(organizations.c.id == organization_id).values(**values)
+        update(organizations)
+        .where(organizations.c.id == organization_id)
+        .values(**values, updated_by=person_id)
     )
     return get_organization(conn, organization_id)
 

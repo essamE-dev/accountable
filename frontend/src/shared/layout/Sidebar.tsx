@@ -1,7 +1,6 @@
 import { Building2, PoundSterling, KanbanSquare, LayoutGrid, Users } from "lucide-react";
 import { NavLink } from "react-router";
 import illustration from "@/shared/assets/accountable.jpg";
-import { ThemeToggle } from "@/shared/theme/ThemeToggle";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", Icon: LayoutGrid, end: true },
@@ -11,7 +10,7 @@ const SECTIONS = [
   { to: "/pipeline", label: "Pipeline", Icon: KanbanSquare, end: false },
 ];
 
-export function Sidebar() {
+export function Sidebar({ local }: { local: boolean }) {
   return (
     <aside className="side">
       <div className="brand">
@@ -26,10 +25,7 @@ export function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      <div className="side-bottom">
-        <ThemeToggle />
-        <div className="foot">Local data, saved on this computer</div>
-      </div>
+      {local ? <div className="foot">Local data, saved on this computer</div> : null}
     </aside>
   );
 }

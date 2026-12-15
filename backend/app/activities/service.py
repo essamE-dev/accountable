@@ -3,8 +3,9 @@
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import ColumnElement, Connection, delete, insert, or_, select, update
+from sqlalchemy import ColumnElement, Connection, Select, delete, insert, or_, select, update
 
+from backend.app.accounts import authors
 from backend.app.core import clock
 from backend.app.core.errors import not_found, require_row
 from backend.app.core.tables import activities, contacts, deals
@@ -25,17 +26,25 @@ _ENTRY_COLUMNS = (
     activities.c.follow_up_done,
     activities.c.from_stage,
     activities.c.to_stage,
+    activities.c.created_at,
+    activities.c.updated_at,
 )
 
 
 def entries_query():
-    """Activities with the names of their contact and deal."""
-    return (
+    """Activities with the names of their contact, their deal and who added and changed them."""
+    query = (
         select(*_ENTRY_COLUMNS)
         .select_from(activities)
         .outerjoin(contacts, activities.c.contact_id == contacts.c.id)
         .outerjoin(deals, activities.c.deal_id == deals.c.id)
     )
+    return authors.with_authors(query, activities)
+
+
+def read_entries(conn: Connection, query: Select) -> list[dict[str, Any]]:
+    """The rows of an entries_query, as the API sends them."""
+    return [authors.to_api(row) for row in conn.execute(query).mappings()]
 
 
 def timeline(
@@ -49,7 +58,7 @@ def timeline(
     )
     if limit is not None:
         query = query.limit(limit)
-    return [dict(row) for row in conn.execute(query).mappings()]
+    return read_entries(conn, query)
 
 
 def contact_timeline(conn: Connection, contact_id: int) -> list[dict[str, Any]]:
@@ -70,10 +79,10 @@ def organization_timeline(conn: Connection, organization_id: int) -> list[dict[s
 
 
 def get_entry(conn: Connection, activity_id: int) -> dict[str, Any]:
-    row = conn.execute(entries_query().where(activities.c.id == activity_id)).mappings().first()
-    if row is None:
+    entries = read_entries(conn, entries_query().where(activities.c.id == activity_id))
+    if not entries:
         raise not_found("Activity")
-    return dict(row)
+    return entries[0]
 
 
 def _refuse_stage_change(entry: dict[str, Any]) -> None:
@@ -90,21 +99,27 @@ def _check_links(conn: Connection, data: ActivityIn) -> None:
         require_row(conn, deals, data.deal_id, "deal_id")
 
 
-def create_activity(conn: Connection, data: ActivityIn) -> dict[str, Any]:
+def create_activity(conn: Connection, data: ActivityIn, person_id: str) -> dict[str, Any]:
     _check_links(conn, data)
     new_id = conn.execute(
         insert(activities)
-        .values(**data.model_dump(), follow_up_done=False)
+        .values(
+            **data.model_dump(), follow_up_done=False, created_by=person_id, updated_by=person_id
+        )
         .returning(activities.c.id)
     ).scalar_one()
     return get_entry(conn, new_id)
 
 
-def update_activity(conn: Connection, activity_id: int, data: ActivityIn) -> dict[str, Any]:
+def update_activity(
+    conn: Connection, activity_id: int, data: ActivityIn, person_id: str
+) -> dict[str, Any]:
     _refuse_stage_change(get_entry(conn, activity_id))
     _check_links(conn, data)
     conn.execute(
-        update(activities).where(activities.c.id == activity_id).values(**data.model_dump())
+        update(activities)
+        .where(activities.c.id == activity_id)
+        .values(**data.model_dump(), updated_by=person_id)
     )
     return get_entry(conn, activity_id)
 
@@ -114,17 +129,23 @@ def delete_activity(conn: Connection, activity_id: int) -> None:
     conn.execute(delete(activities).where(activities.c.id == activity_id))
 
 
-def set_follow_up_done(conn: Connection, activity_id: int, done: bool) -> dict[str, Any]:
+def set_follow_up_done(
+    conn: Connection, activity_id: int, done: bool, person_id: str
+) -> dict[str, Any]:
     entry = get_entry(conn, activity_id)
     _refuse_stage_change(entry)
     conn.execute(
-        update(activities).where(activities.c.id == activity_id).values(follow_up_done=done)
+        update(activities)
+        .where(activities.c.id == activity_id)
+        .values(follow_up_done=done, updated_by=person_id)
     )
     return get_entry(conn, activity_id)
 
 
-def add_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str) -> None:
-    """Every stage change adds an entry on the deal, dated now."""
+def add_stage_change(
+    conn: Connection, deal_id: int, from_stage: str, to_stage: str, person_id: str
+) -> None:
+    """Every stage change adds an entry on the deal, dated now, by whoever made it."""
     conn.execute(
         insert(activities).values(
             type="stage_change",
@@ -135,5 +156,7 @@ def add_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: 
             from_stage=from_stage,
             to_stage=to_stage,
             follow_up_done=False,
+            created_by=person_id,
+            updated_by=person_id,
         )
     )

@@ -132,7 +132,7 @@ export function DealForm({ initial, stage, organizations, contacts, onSubmit, on
         </Field>
       </div>
       <div className="form-row">
-        <Field label="Value ($)" error={errors.value?.message}>
+        <Field label="Value (£)" error={errors.value?.message}>
           <input inputMode="decimal" {...register("value")} placeholder="12,500" />
         </Field>
         <Field label="Close date" error={errors.close_date?.message}>

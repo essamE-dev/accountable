@@ -1,5 +1,15 @@
 The MVP is built: all phases in `docs/changes/mvp/plan.md` are done and `npm test` passes. See "Running it" below.
 
+- Sign-in, search and the user menu (15 Dec, branch `multi-user`, `docs/changes/multi-user/plan.md`): all four phases are built, apart from the steps that need the person's accounts. Everyone signs in, records show who added and last changed them, the top bar finds any record by name, and the menu under your initials has the theme (Light, Dark or System) and "Sign out". `npm run dev` is now local mode, with made-up teammates and no settings needed. `npm start` is the team's app on Supabase.
+  - Result: `npm run check` passes, with and without Supabase settings in the environment: pytest 254 (99% coverage), Vitest 256 (93% statements), Playwright 56.
+  - Checked on a temporary local Postgres: the migrations match `tables.py`, row-level security is on for every table, a made-up role with Supabase's default rights reads no rows, a £1,000,000,000 deal saves, records can be added, moved and deleted, search ignores the case of "Élan", a restart keeps everything, and only one of two copies starting together fills the database.
+  - Checked `render.yaml`'s own build and start commands on a clean copy, then the built app in Chrome against a stand-in for Supabase's sign-in: a wrong password, two people seeing each other's changes, a token renewed, a renewal refused, and signing out in two tabs. That found and fixed one bug (plan, section 5).
+  - ui-check went over every page in both modes: nothing broken or off-brand. The search box now narrows at 1024px and the "Added by" lines use the normal text colour. Left alone, because they were there before: on the board, a "Late" badge can stick out of its card at 1280px and below, and recent activity shows dates without the year.
+  - **Still to do, with the person:** the first run on Supabase (see "Setting up Supabase"), the checks in TS-4, then merge, Render and CRIT-15.
+  - Reviewed against `docs/REVIEW.md` by the `reviewer` subagent. Its one real Important finding and two nits are fixed (plan, section 5). Not changed: one requirement ID on several bullets in the same file, which is how the spec has always been written; and key lookups for unknown tokens, which PyJWT already limits to one every 30 seconds. Left for later: each letter typed in the top bar's search asks the backend, which reads every name. That's fine for a few hundred records, and would need a short pause or a database search for many thousands.
+  - gitleaks now skips `test-results/`, agreed with the person. A failed end-to-end run leaves recordings there with local mode's made-up tokens, which were reported as a leaked secret until the next passing run.
+  - Harness improved: the ui-check screenshot hook forced names that now land in the repo root, so it asks for `.playwright-mcp/` in the name.
+
 - Migrations (15 Dec, branch `multi-user`, phase 1 of `docs/changes/multi-user/plan.md`): the app now changes its tables with Alembic when it starts, and `value_cents` is now `value_pence`. An existing local database is upgraded by the next `npm run dev` or `npm run seed`, and keeps its records. Going back to a version of the app from before this needs a new database. The plan also makes the case for three more dependencies (psycopg, PyJWT, `@supabase/auth-js`), which are approved and get installed in the phases that use them. The plan now covers the whole change: files grouped by part so agents can build at the same time, four phases, risks and proof. The next step is phase 1, step 2.
   - Checked: a database made by the previous commit's code gave identical API replies after upgrading (43 deals, 166 linked activities). The migrations also ran on a temporary local Postgres and matched `tables.py`. They haven't run on Supabase, and must not until they switch on row-level security (DM-9).
   - The new tests were shown to fail without the transaction, and with Alembic's usual SQLite method, which unlinks activities from their deals.
@@ -47,12 +57,13 @@ The same commands work on Mac, Linux and Windows.
 
 1. Install [Node.js](https://nodejs.org) 22.12 or later (Vite 8 needs it), [uv](https://docs.astral.sh/uv/), and Google Chrome (the end-to-end tests drive the installed Chrome).
 2. From the repo root: `npm install` (uv sets up Python 3.12 and the backend packages on first run).
-3. `npm run dev`, then open http://localhost:5173. The backend runs on port 8000.
+3. `npm run dev`, then open http://localhost:5173 and press "Sign in". A made-up teammate's details are already filled in. The backend runs on port 8000. This is local mode: it needs no settings, and never touches the team's data.
 
 Other commands:
 
 - `npm test`: pytest, then Vitest, then Playwright. Fails if any fail. It uses its own ports (8001, 5174) and database (`e2e/.data/test.db`), so it can run beside `npm run dev`.
-- `npm run seed`: puts the sample data back (empties and refills the tables; the file stays).
+- `npm run seed`: puts the sample data back in the local database (empties and refills the tables; the file stays). It can't touch the team's data.
+- `npm start`: builds the app and runs it the way Render does, on http://localhost:8080, with the settings in `.env`. **It works on the team's real data.** See "Setting up Supabase".
 - `npm run check`: every check, then `npm test`. Needs [gitleaks](https://github.com/gitleaks/gitleaks) installed (`brew install gitleaks`). `npm run check:quick` skips the end-to-end tests; `npm run format` fixes the formatting.
 
 If tests hang or fail with `ETIMEDOUT` or `ECANCELED` reading files in `node_modules`, OneDrive has made those files online-only. Run `rm -rf node_modules frontend/node_modules && npm ci` to get local copies back.
@@ -88,11 +99,35 @@ A review of the `mvp` branch against `docs/REVIEW.md` found these. All five are 
 4. **Minor. The delete dialog used activity wording when its counts failed to load.** `shared/ui/DeleteFlow.tsx` drew the error state as "Delete activity" for every record type. Status: Fixed: the dialog now takes its kind and text, so the error state says "Delete organization" / "Delete Acme Ltd?" with the Delete button disabled; test in `DeleteFlow.test.tsx`.
 5. **Minor. Stray `test-results 2/.last-run.json` committed** (a OneDrive duplicate of Playwright's folder). Status: Fixed: removed, and `.gitignore` now ignores `test-results*/`.
 
+## Setting up Supabase
+
+Once, for the team's app. None of this has been done on the real project yet.
+
+1. In the project's JWT signing keys settings, check that the current key is ES256 or RS256. If it's the older shared secret (HS256), migrate to the new signing keys first, or every sign-in will be refused.
+2. In the Authentication settings, turn off "Allow new users to sign up". The publishable key is public, so without this anyone could make an account.
+3. Add two people (see "Managing people in Supabase").
+4. Copy `.env.example` to `.env` and fill in the three settings. For `DATABASE_URL` use the **Session pooler** address, with the database password in it. The direct address doesn't work from Render.
+5. Run `npm start`. The first start makes the tables and adds the sample data. Open http://localhost:8080 and sign in.
+6. Do the checks in TS-4 (`docs/specs/testing.md`). To check that the publishable key alone reads nothing, run this for each of `people`, `organizations`, `contacts`, `deals`, `activities` and `alembic_version`. Each should give `[]` or an error, never any records:
+
+   ```
+   KEY=your-publishable-key
+   curl "https://your-project.supabase.co/rest/v1/people?select=*" -H "apikey: $KEY"
+   ```
+
+## Deploying to Render
+
+Once, after Supabase is set up and the change is merged to `main`.
+
+1. In `render.yaml`, check `region`. It should be the one nearest the Supabase project's, and can't be changed later.
+2. In Render, choose New, then Blueprint, and pick this repo. Render reads `render.yaml` and asks for the three settings: give it the same values as in `.env`.
+3. When it's live, do the checks in CRIT-15 (`docs/specs/testing.md`): two people sign in and see each other's changes after a refresh, opening `/deals/3` directly works, and the dashboard shows the UK's date.
+
+After that, each push to `main` deploys once CI passes. The free plan sleeps after 15 minutes without visits, and the next visit takes about a minute.
+
 ## Managing people in Supabase
 
-For whoever manages Accountable. This applies to the team's app once the `multi-user` change is built; local mode has its own made-up teammates. The SQL hasn't been run against the project yet, so try it on a test user first.
-
-**Once, at the start:** in Supabase's Authentication settings, turn off "Allow new users to sign up".
+For whoever manages Accountable. This applies to the team's app; local mode has its own made-up teammates. The SQL hasn't been run against the project yet, so try it on a test user first.
 
 **Add a person**
 

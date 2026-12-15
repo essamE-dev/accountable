@@ -4,11 +4,14 @@ import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { vi } from "vitest";
 import { routes } from "@/app/App";
+import { type Session, SessionProvider, createSession } from "@/features/accounts/session";
+import { connectSignIn } from "@/shared/api/client";
 import type {
   ContactPage,
   Dashboard,
   DealPage,
   OrganizationPage,
+  Person,
   TimelineEntry,
 } from "@/shared/api/types";
 import { contact, deal, entry, org } from "./fixtures";
@@ -27,7 +30,7 @@ export function fakeApi(routes: Routes) {
     if (!(key in routes)) return Response.json({ detail: "Not Found" }, { status: 404 });
     const handler = routes[key];
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
-    const reply = typeof handler === "function" ? handler(body) : handler;
+    const reply = await (typeof handler === "function" ? handler(body) : handler);
     if (reply instanceof Response) return reply;
     if (reply === undefined) return new Response(null, { status: 204 });
     return Response.json(reply);
@@ -46,16 +49,52 @@ export function sent(fetchMock: ReturnType<typeof fakeApi>, method: string) {
     }));
 }
 
-/** Renders the whole app, sidebar and all, at a URL. */
-export function renderApp(url: string) {
+export const me: Person = {
+  id: "sample-maya-torres",
+  name: "Maya Torres",
+  email: "maya.torres@example.com",
+  initials: "MT",
+};
+
+/** What signing in needs in local mode. */
+export const signInRoutes: Routes = {
+  "GET /config": { local: true, email: me.email, password: "sample-password" },
+  "POST /local-sign-in": { token: "new-token" },
+  "GET /me": me,
+};
+
+function renderWith(url: string, makeSession: (clear: () => void) => Session) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const session = makeSession(() => client.clear());
   const router = createMemoryRouter(routes, { initialEntries: [url] });
   render(
     <QueryClientProvider client={client}>
-      <RouterProvider router={router} />
+      <SessionProvider session={session}>
+        <RouterProvider router={router} />
+      </SessionProvider>
     </QueryClientProvider>,
   );
-  return router;
+  return { client, router, session };
+}
+
+/** Renders the whole app, sidebar and all, at a URL, with someone already signed in. */
+export function renderApp(url: string, signedIn: { person?: Person; local?: boolean } = {}) {
+  connectSignIn(null);
+  const state = { status: "signed-in", person: me, local: true, ...signedIn } as const;
+  return renderWith(url, () => ({
+    subscribe: () => () => {},
+    getState: () => state,
+    start: () => {},
+    retry: () => {},
+    signIn: async () => {},
+    signOut: () => {},
+  })).router;
+}
+
+/** Renders the whole app as the browser starts it: signed out, unless a token was saved. */
+export function renderSignedOut(url: string) {
+  connectSignIn(null);
+  return renderWith(url, createSession);
 }
 
 export const sample = {

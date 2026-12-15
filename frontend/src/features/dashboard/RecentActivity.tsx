@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { TimelineEntry } from "@/shared/api/types";
 import { formatDayMonthTime } from "@/shared/lib/dates";
 import { Panel } from "@/shared/layout/Panel";
+import { EntryAuthor } from "@/shared/ui/AddedBy";
 import { ActivityIcon } from "@/shared/ui/ActivityIcon";
 
 export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
@@ -23,6 +24,7 @@ export function RecentActivity({ entries }: { entries: TimelineEntry[] }) {
                   {entry.contact_id ? (
                     <Link to={`/contacts/${entry.contact_id}`}>{entry.contact_name}</Link>
                   ) : null}
+                  <EntryAuthor entry={entry} />
                 </span>
               </div>
               <span className="when">{formatDayMonthTime(entry.occurred_at)}</span>

@@ -118,69 +118,18 @@ a:hover {
   color: var(--on-fill);
   font-weight: 600;
 }
-.side-bottom {
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.theme-toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--side-text);
-  font-weight: 500;
-  cursor: pointer;
-}
-.theme-toggle:hover {
-  background: var(--side-hover);
-}
-/* Sea Mist, not the page's focus colour, so the ring shows on the Midnight sidebar */
-.theme-toggle:focus-visible {
-  outline-color: var(--side-text);
-}
-/* Off: a Sea Mist knob on the left. On: Sea Green with a Midnight knob on the right. */
-.switch {
-  position: relative;
-  flex: none;
-  margin-left: auto;
-  width: 34px;
-  height: 20px;
-  border-radius: 999px;
-  background: var(--side-switch);
-}
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--side-text);
-  transition: transform 0.15s ease-out;
-}
-.theme-toggle[aria-checked="true"] .switch {
-  background: var(--green);
-}
-.theme-toggle[aria-checked="true"] .switch::after {
-  transform: translateX(14px);
-  background: var(--on-fill);
-}
 .side .foot {
+  margin-top: auto;
   font-size: 12px;
   color: var(--side-muted);
   padding: 0 6px;
 }
-main.main {
+.content {
   flex: 1;
-  padding: 28px 32px 40px;
   min-width: 0;
+}
+main.main {
+  padding: 14px 32px 40px;
 }
 
 /* Page header */
@@ -385,7 +334,7 @@ main.main {
 }
 .table-scroll {
   overflow: auto;
-  max-height: calc(100vh - 230px);
+  max-height: calc(100vh - 284px);
 }
 .data-table {
   width: 100%;

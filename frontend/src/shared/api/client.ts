@@ -11,12 +11,43 @@ export class ApiError extends Error {
   }
 }
 
+/** How the client gets a token, and who it tells when the backend refuses one. */
+export type SignInConnection = {
+  token: () => Promise<string | null>;
+  refused: (token: string) => void;
+};
+
+let signIn: SignInConnection | null = null;
+
+/** Called by the sign-in feature, so that shared/ never has to import from it. */
+export function connectSignIn(connection: SignInConnection | null): void {
+  signIn = connection;
+}
+
+function failure(status: number, data: { errors?: FieldErrors } | null): ApiError {
+  if (status === 422 && data?.errors) {
+    return new ApiError(422, "Some fields need attention.", data.errors);
+  }
+  if (status === 404) return new ApiError(404, "This record no longer exists.");
+  if (status === 503) {
+    return new ApiError(
+      503,
+      "Accountable can't check your sign-in right now. Try again in a minute.",
+    );
+  }
+  return new ApiError(status, "Something went wrong. Please try again.");
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const token = await signIn?.token();
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (body !== undefined) headers.set("Content-Type", "application/json");
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -25,11 +56,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (response.ok) return data as T;
-  if (response.status === 422 && data?.errors) {
-    throw new ApiError(422, "Some fields need attention.", data.errors as FieldErrors);
-  }
-  if (response.status === 404) throw new ApiError(404, "This record no longer exists.");
-  throw new ApiError(response.status, "Something went wrong. Please try again.");
+  // Without a token it's a refused sign-in, which the sign-in screen explains itself.
+  if (response.status === 401 && token) signIn?.refused(token);
+  throw failure(response.status, data);
 }
 
 export const api = {

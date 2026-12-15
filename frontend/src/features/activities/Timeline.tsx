@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Link } from "react-router";
 import type { TimelineEntry } from "@/shared/api/types";
 import { formatDate, formatDateTime } from "@/shared/lib/dates";
+import { EntryAuthor, EntryChanger } from "@/shared/ui/AddedBy";
 import { ActivityIcon } from "@/shared/ui/ActivityIcon";
 
 type Props = {
@@ -25,6 +26,7 @@ export function Timeline({ entries, onEdit, onDelete, onFollowUp }: Props) {
             <ActivityIcon type="stage_change" size={24} />
             <span data-testid="description">{entry.description}</span>
             {entry.deal_id ? <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link> : null}
+            <EntryAuthor entry={entry} />
             <span className="when mono">{formatDateTime(entry.occurred_at)}</span>
           </li>
         ) : (
@@ -42,6 +44,8 @@ export function Timeline({ entries, onEdit, onDelete, onFollowUp }: Props) {
                 {entry.deal_id ? (
                   <Link to={`/deals/${entry.deal_id}`}>{entry.deal_name}</Link>
                 ) : null}
+                <EntryAuthor entry={entry} />
+                <EntryChanger entry={entry} />
               </p>
               {entry.follow_up_date ? (
                 <label className={entry.follow_up_done ? "follow-up done" : "follow-up"}>

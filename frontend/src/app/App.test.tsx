@@ -15,6 +15,13 @@ describe("App", () => {
     expect(await screen.findByRole("heading", { name: "Dashboard" })).toBeInTheDocument();
   });
 
+  it.each([true, false])("tells the sidebar whether this is local mode (%s)", async (local) => {
+    fakeApi(lists);
+    renderApp("/deals", { local });
+    await screen.findByRole("heading", { name: "Deals" });
+    expect(screen.queryAllByText("Local data, saved on this computer")).toHaveLength(local ? 1 : 0);
+  });
+
   it("moves between sections from the sidebar", async () => {
     fakeApi(lists);
     renderApp("/organizations");

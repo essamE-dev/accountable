@@ -99,6 +99,22 @@ describe("useMoveDeal", () => {
     expect(hook.result.current.failed).toBeNull();
   });
 
+  it("doesn't bring the deals back if signing out cleared them before the save failed", async () => {
+    let refuse: (reply: Response) => void = () => {};
+    const api = fakeApi({
+      "PATCH /deals/2/move": () => new Promise((resolve) => (refuse = resolve)),
+    });
+    const { client, hook } = setup();
+    act(() => hook.result.current.move(move));
+    await waitFor(() => expect(sent(api, "PATCH")).toHaveLength(1));
+    client.clear();
+    // Whoever signs in next may have loaded their own by then.
+    client.setQueryData<Deal[]>(keys.deals, []);
+    await act(async () => refuse(new Response(null, { status: 401 })));
+    await waitFor(() => expect(hook.result.current.failed).not.toBeNull());
+    expect(client.getQueryData(keys.deals)).toEqual([]);
+  });
+
   it("puts the card back with a message when the save fails, until dismissed", async () => {
     fakeApi({ "PATCH /deals/2/move": new Response(null, { status: 500 }) });
     const { client, hook } = setup();

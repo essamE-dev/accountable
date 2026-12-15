@@ -1,5 +1,17 @@
 """Made-up names for the sample data. Any resemblance to real companies is accidental."""
 
+# Who the sample records belong to (spec SD-4). Their IDs can't be a Supabase user's, so nobody
+# can sign in as them on the team's app.
+TEAMMATES = [
+    {"id": "sample-maya-torres", "name": "Maya Torres", "email": "maya.torres@example.com"},
+    {"id": "sample-daniel-osei", "name": "Daniel Osei", "email": "daniel.osei@example.com"},
+    {
+        "id": "sample-rebecca-lindqvist",
+        "name": "Rebecca Lindqvist",
+        "email": "rebecca.lindqvist@example.com",
+    },
+]
+
 ORGANIZATIONS = [
     ("Kestrel Software", "Software", "kestrelsoftware.example"),
     ("Lumen Analytics", "Software", "lumenanalytics.example"),
