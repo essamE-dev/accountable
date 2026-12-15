@@ -73,7 +73,7 @@ Checks, all run by `npm run check`:
 Hooks:
 
 - Git: lefthook (`lefthook.yml`, installed by `npm install`). The pre-commit hook formats the staged files (Prettier, `ruff format`) and adds the fixes to the commit, then runs ESLint, `tsc`, `ruff check`, `ty` and gitleaks on the staged changes. It skips the tests to stay quick (about 2 seconds).
-- Coding agent (Claude Code, `.claude/settings.json`, scripts in `.claude/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and any failure goes back to the agent to fix, once per turn. Any change to `.env` or `.env.*` (but not `.env.example`) is refused, through the file tools or a shell command.
+- Coding agent (Claude Code, `.claude/settings.json`, scripts in `.claude/hooks/`): when the agent finishes a turn, `npm run check:quick` runs and any failure goes back to the agent to fix, once per turn. Any change to `.env` or `.env.*` (but not `.env.example`) is refused, through the file tools or a shell command. The two subagents in `.claude/agents/` each have a hook of their own: `reviewer` can run only shell commands that read, and `ui-check` can save screenshots only in `.playwright-mcp/`.
 
 CI: GitHub Actions (`.github/workflows/ci.yml`), one job named `check` on every push to any branch. It installs gitleaks (pinned version, checksum verified) and scans the files and history first, so a leaked secret fails the run straight away. Then it sets up Node 24 and uv (`astral-sh/setup-uv` pinned to its full release number, since it has no major version tags; it installs the latest uv) and runs `npm run check:quick`: every check except the end-to-end tests, which run locally with `npm run check`. It uses no secrets.
 
