@@ -34,7 +34,7 @@ def test_create_read_update_delete_deal(client, make):
     assert client.get(f"/api/deals/{deal['id']}").status_code == 404
 
 
-def test_money_is_stored_as_cents(client, make):
+def test_money_is_stored_as_pence(client, make):
     from sqlalchemy import select
 
     from backend.app.core import db, tables
@@ -42,10 +42,10 @@ def test_money_is_stored_as_cents(client, make):
     org, contact, _ = make.world()
     deal = make.deal(org["id"], contact["id"], value=0.1 + 0.2)
     with db.get_engine().connect() as conn:
-        cents = conn.execute(
+        pence = conn.execute(
             select(tables.deals.c.value_cents).where(tables.deals.c.id == deal["id"])
         ).scalar_one()
-    assert cents == 30
+    assert pence == 30
     assert deal["value"] == 0.3
 
 

@@ -10,7 +10,7 @@ What the tests cover, and what the product must do to be accepted. Part of the s
 
 - [TS-2] Every unit test, backend and frontend, takes under a second on the development computer, because CI's machine is much slower. `npm test` fails if one takes longer there; CI doesn't apply the limit.
 - [TS-3] No test touches Supabase or the internet, with or without the settings in `.env`, and CI needs no secrets. Tokens are checked with keys made for the test. ui-check uses `npm run dev` and signs in as a sample teammate.
-- [TS-4] The tests run on SQLite, so Postgres is checked by hand with `npm start` before a merge that touches the database: sign in; add, edit, move and delete records, including a deal worth $1,000,000,000; search in mixed case; restart and find everything still there; and confirm that the publishable key alone can't read any table.
+- [TS-4] The tests run on SQLite, so Postgres is checked by hand with `npm start` before a merge that touches the database: sign in; add, edit, move and delete records, including a deal worth £1,000,000,000; search in mixed case; restart and find everything still there; and confirm that the publishable key alone can't read any table.
 
 Criterion 8 (a person using it end to end in a real browser and checking each screen by eye) is done by hand, and noted in `docs/STATUS.md`.
 

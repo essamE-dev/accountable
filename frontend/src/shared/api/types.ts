@@ -1,6 +1,6 @@
 import type { StageKey, StatusKey } from "@/shared/lib/stages";
 
-/** Record shapes returned by the API, shared by every feature. Money is in dollars. */
+/** Record shapes returned by the API, shared by every feature. Money is in pounds. */
 
 export type Organization = {
   id: number;

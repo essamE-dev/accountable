@@ -31,7 +31,7 @@ It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline, bu
 
 ### Not built yet
 
-Roles and permissions; a sign-up page, a "Forgot password" link (the next step for sign-in, once there's an email service), changing your own password in the app, or signing in with Google or magic links; a full history of changes, including who deleted what; seeing other people's changes without a refresh, or a warning when two people edit the same record; moving data from a local database to Supabase; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Roles and permissions; a sign-up page, a "Forgot password" link (the next step for sign-in, once there's an email service), changing your own password in the app, or signing in with Google or magic links; a full history of changes, including who deleted what; seeing other people's changes without a refresh, or a warning when two people edit the same record; moving data from a local database to Supabase; a layout for phones; AI features; email, calendar or phone integrations; currencies other than pounds sterling; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Scope
 

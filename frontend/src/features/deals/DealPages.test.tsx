@@ -11,7 +11,7 @@ describe("DealsPage", () => {
     renderApp("/deals");
     const row = await screen.findByRole("row", { name: /Bolt pilot/ });
     expect(row).toHaveTextContent("New");
-    expect(row).toHaveTextContent("$4,000");
+    expect(row).toHaveTextContent("£4,000");
     expect(row).toHaveTextContent("Late");
     expect(row).toHaveTextContent("No main contact");
   });

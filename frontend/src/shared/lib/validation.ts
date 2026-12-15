@@ -41,9 +41,9 @@ export function isEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
-/** "$12,500.50" or "12500.5" to a number, or NaN. */
+/** "£12,500.50" or "12500.5" to a number, or NaN. */
 export function parseMoney(value: string): number {
-  const cleaned = value.replace(/[$,\s]/g, "");
+  const cleaned = value.replace(/[£,\s]/g, "");
   return cleaned === "" ? Number.NaN : Number(cleaned);
 }
 

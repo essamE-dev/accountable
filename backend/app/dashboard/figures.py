@@ -16,8 +16,8 @@ RECENT_COUNT = 10
 MONTH_LABELS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
-def _dollars(cents: float) -> float:
-    return round(cents / 100, 2)
+def _pounds(pence: float) -> float:
+    return round(pence / 100, 2)
 
 
 def month_starts(today: date) -> list[date]:
@@ -59,14 +59,14 @@ def _tiles(all_deals: list[dict[str, Any]], today: date, window_start: date) -> 
     this_month = date(today.year, today.month, 1)
     closed = len(won) + len(lost)
     return {
-        "open_value": _dollars(sum(d["value_cents"] for d in open_deals)),
+        "open_value": _pounds(sum(d["value_cents"] for d in open_deals)),
         "open_deals": len(open_deals),
         "late_deals": sum(1 for d in open_deals if is_late(d["stage"], d["close_date"], today)),
-        "expected_revenue": _dollars(
+        "expected_revenue": _pounds(
             sum(round(d["value_cents"] * d["probability"] / 100) for d in open_deals)
         ),
-        "revenue_won": _dollars(sum(d["value_cents"] for d in won)),
-        "revenue_won_this_month": _dollars(
+        "revenue_won": _pounds(sum(d["value_cents"] for d in won)),
+        "revenue_won_this_month": _pounds(
             sum(d["value_cents"] for d in won if d["close_date"] >= this_month)
         ),
         "deals_won": len(won),
@@ -90,7 +90,7 @@ def _months(all_deals: list[dict[str, Any]], starts: list[date]) -> list[dict[st
                 "month": f"{start.year}-{start.month:02d}",
                 "label": MONTH_LABELS[start.month - 1],
                 "year": start.year,
-                "won_value": _dollars(sum(d["value_cents"] for d in won)),
+                "won_value": _pounds(sum(d["value_cents"] for d in won)),
                 "won_count": len(won),
                 "lost_count": sum(1 for d in in_month if d["stage"] == "lost"),
             }
@@ -106,8 +106,8 @@ def _pipeline_by_stage(all_deals: list[dict[str, Any]]) -> list[dict[str, Any]]:
             {
                 "stage": stage,
                 "count": len(in_stage),
-                "value": _dollars(sum(d["value_cents"] for d in in_stage)),
-                "expected_value": _dollars(
+                "value": _pounds(sum(d["value_cents"] for d in in_stage)),
+                "expected_value": _pounds(
                     sum(round(d["value_cents"] * d["probability"] / 100) for d in in_stage)
                 ),
             }
@@ -142,7 +142,7 @@ def _funnel(
     for index, stage in enumerate(FUNNEL_STAGES):
         ids = [deal_id for deal_id, furthest in reached.items() if furthest >= index]
         steps.append(
-            {"stage": stage, "deals": len(ids), "value": _dollars(sum(value_of[i] for i in ids))}
+            {"stage": stage, "deals": len(ids), "value": _pounds(sum(value_of[i] for i in ids))}
         )
     return steps
 

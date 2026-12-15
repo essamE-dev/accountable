@@ -37,7 +37,7 @@ The design is mockup 1, "Calm": `docs/mockups/1-calm/` (HTML and screenshots of 
 
 ### Money, dates and numbers
 
-- [UI-15] Money is always "$12,500" or, in tight spaces like cards and chart axes, "$12.5k". Both carry the dollar sign. [UI-16] Hovering a short figure shows the full one.
+- [UI-15] Money is always "£12,500" or, in tight spaces like cards and chart axes, "£12.5k". Both carry the pound sign. [UI-16] Hovering a short figure shows the full one.
 - [UI-15] Dates are shown as "9 Dec 2026". Times as "9 Dec 2026, 14:30".
 - [UI-15] Probability is shown as "50%".
 

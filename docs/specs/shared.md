@@ -42,7 +42,7 @@ The dialog's counts come from `GET /api/{type}/{id}/delete-impact`, so the dialo
 
 ### Validation
 
-[BR-14] The backend is the source of truth: Pydantic models check every create and update and return `422` with `{"errors": {field: message}}`. The frontend runs the same rules before sending (Zod schemas), so messages show straight away, next to each field, in plain words such as "Enter an email address, like name@company.com" or "Enter a value from $0 to $1,000,000,000". If the backend still refuses, its messages show next to the same fields.
+[BR-14] The backend is the source of truth: Pydantic models check every create and update and return `422` with `{"errors": {field: message}}`. The frontend runs the same rules before sending (Zod schemas), so messages show straight away, next to each field, in plain words such as "Enter an email address, like name@company.com" or "Enter a value from £0 to £1,000,000,000". If the backend still refuses, its messages show next to the same fields.
 
 Required fields:
 
@@ -53,7 +53,7 @@ Required fields:
 
 ## API
 
-JSON over HTTP, all under `/api`. Every route needs a signed-in person, apart from the few in BR-15 (`accounts.md`). FastAPI serves its own docs at `/docs` in local mode only. An unknown address under `/api` is never answered with a page of the app. [API-10] Money goes over the API as `value` in dollars with two decimal places, and is turned into cents in the backend.
+JSON over HTTP, all under `/api`. Every route needs a signed-in person, apart from the few in BR-15 (`accounts.md`). FastAPI serves its own docs at `/docs` in local mode only. An unknown address under `/api` is never answered with a page of the app. [API-10] Money goes over the API as `value` in pounds with two decimal places, and is turned into pence in the backend.
 
 Each area's file lists its own endpoints. These serve every record type:
 

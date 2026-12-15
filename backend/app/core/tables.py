@@ -64,6 +64,7 @@ deals = Table(
     ),
     Column("contact_id", Integer, ForeignKey("contacts.id", ondelete="SET NULL"), index=True),
     Column("stage", String, nullable=False),
+    # Holds pence. Renaming it needs a migration, or existing databases stop working.
     Column("value_cents", Integer, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("close_date", Date, nullable=False),

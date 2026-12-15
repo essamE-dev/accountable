@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from backend.app.core.schema_types import RequiredText
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
-MAX_VALUE = 1_000_000_000  # dollars; keeps cents well inside SQLite's 64-bit integer
+MAX_VALUE = 1_000_000_000  # pounds; keeps pence well inside SQLite's 64-bit integer
 
 
 class DealIn(BaseModel):
@@ -22,7 +22,7 @@ class DealIn(BaseModel):
     close_date: date
 
     @property
-    def value_cents(self) -> int:
+    def value_pence(self) -> int:
         return int((self.value * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 

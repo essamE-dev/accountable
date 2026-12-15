@@ -13,11 +13,11 @@ describe("DashboardPage", () => {
     fakeApi({ ...lists, "GET /dashboard": dashboard });
     renderApp("/");
     expect(await screen.findByRole("region", { name: "Open pipeline" })).toHaveTextContent(
-      "$16,500",
+      "£16,500",
     );
     expect(tile("Open pipeline")).toHaveTextContent("2 open deals, 1 late");
     expect(tile("Deals won")).toHaveTextContent("Win rate 100% of closed deals");
-    expect(tile("Revenue won")).toHaveTextContent("+$9,000 this month");
+    expect(tile("Revenue won")).toHaveTextContent("+£9,000 this month");
     expect(screen.getByRole("region", { name: "Sales funnel" })).toHaveTextContent("Won · 1");
     expect(screen.getByRole("region", { name: "Open pipeline by stage" })).toHaveTextContent(
       "Proposal",

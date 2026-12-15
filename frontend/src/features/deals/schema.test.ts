@@ -35,8 +35,8 @@ describe("deal schema", () => {
     });
   });
 
-  it("accepts a value with a dollar sign and commas, and builds the API body", () => {
-    const values = { ...valid, value: "$12,500.50" };
+  it("accepts a value with a pound sign and commas, and builds the API body", () => {
+    const values = { ...valid, value: "£12,500.50" };
     expect(schemaErrors(dealSchema, values)).toEqual({});
     expect(toDealBody(values)).toEqual({
       name: "Licence",
@@ -48,5 +48,9 @@ describe("deal schema", () => {
       probability_typed: false,
       close_date: "2027-01-31",
     });
+  });
+
+  it("refuses a value in another currency", () => {
+    expect(schemaErrors(dealSchema, { ...valid, value: "$12,500" }).value).toBe(MESSAGES.value);
   });
 });

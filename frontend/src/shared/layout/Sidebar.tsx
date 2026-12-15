@@ -1,4 +1,4 @@
-import { Building2, DollarSign, KanbanSquare, LayoutGrid, Users } from "lucide-react";
+import { Building2, PoundSterling, KanbanSquare, LayoutGrid, Users } from "lucide-react";
 import { NavLink } from "react-router";
 import illustration from "@/shared/assets/accountable.jpg";
 import { ThemeToggle } from "@/shared/theme/ThemeToggle";
@@ -7,7 +7,7 @@ const SECTIONS = [
   { to: "/", label: "Dashboard", Icon: LayoutGrid, end: true },
   { to: "/organizations", label: "Organizations", Icon: Building2, end: false },
   { to: "/contacts", label: "Contacts", Icon: Users, end: false },
-  { to: "/deals", label: "Deals", Icon: DollarSign, end: false },
+  { to: "/deals", label: "Deals", Icon: PoundSterling, end: false },
   { to: "/pipeline", label: "Pipeline", Icon: KanbanSquare, end: false },
 ];
 

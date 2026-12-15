@@ -18,7 +18,7 @@ def move(client, deal_id, stage):
 
 
 def small_dataset(make):
-    org, contact, _ = make.world()  # the world deal: new, $12,500, closes 31 Jan 2027
+    org, contact, _ = make.world()  # the world deal: new, £12,500, closes 31 Jan 2027
     o, c = org["id"], contact["id"]
     deals = {
         "late": make.deal(
@@ -86,7 +86,7 @@ def test_pipeline_by_stage_covers_only_open_stages(client, make):
 
 
 def test_funnel_counts_each_deal_up_to_the_furthest_stage_it_reached(client, make):
-    org, contact, _ = make.world()  # stays at New: $12,500
+    org, contact, _ = make.world()  # stays at New: £12,500
     o, c = org["id"], contact["id"]
     went_far = make.deal(o, c, name="Went far", value=1000)
     for stage in ("qualified", "proposal", "negotiation", "lost"):

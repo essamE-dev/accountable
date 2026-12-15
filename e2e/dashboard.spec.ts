@@ -17,7 +17,7 @@ type Dashboard = {
 type Deal = { id: number; name: string; stage: string; value: number };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const money = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const money = (n: number) => `£${Math.round(n).toLocaleString("en-GB")}`;
 const tile = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 
 async function axisLabels(page: Page, chart: string) {
@@ -58,7 +58,7 @@ test("the charts show 12 months ending this month", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Sales funnel" })).toContainText("Won");
 });
 
-test("a chart tooltip shows the exact dollar figure", async ({ page }) => {
+test("a chart tooltip shows the exact pound figure", async ({ page }) => {
   const { months } = await apiGet<Dashboard & { months: { won_value: number; label: string; year: number }[] }>(page, "/dashboard");
   const last = months[months.length - 1];
   await page.goto("/");

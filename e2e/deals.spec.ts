@@ -36,7 +36,7 @@ test("add, search, sort, edit and delete a deal, and changes survive a reload", 
   const row = page.getByRole("row", { name: /Zeppelin rollout/ });
   await expect(row).toContainText("Kestrel Software");
   await expect(row).toContainText("Proposal");
-  await expect(row).toContainText("$15,000");
+  await expect(row).toContainText("£15,000");
   await expect(row).toContainText("50%");
   await expect(row).toContainText("30 Jun 2030");
   await page.getByRole("searchbox").fill("");

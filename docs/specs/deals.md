@@ -19,7 +19,7 @@ A potential sale.
 | organization_id | integer, nullable, FK, `ON DELETE SET NULL` | required on create and edit |
 | contact_id | integer, nullable, FK, `ON DELETE SET NULL` | the main contact, required on create and edit |
 | stage | text | `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost` |
-| value_cents | big integer | [DM-5] required, from $0 to $1,000,000,000. Stored in cents, shown in US dollars. A 64-bit integer, because an ordinary Postgres integer counting cents stops at about $21 million |
+| value_pence | big integer | [DM-5] required, from £0 to £1,000,000,000. Stored in pence, shown in pounds sterling. A 64-bit integer, because an ordinary Postgres integer counting pence stops at about £21 million |
 | probability | integer | 0 to 100, filled in from the stage |
 | close_date | date | required, the expected or actual close date |
 | position | double precision | the card's place in its column, lower is higher up |

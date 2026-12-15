@@ -14,7 +14,7 @@ Accountable comes with realistic sample data, so every screen looks alive the fi
 
 - [SD-1] 15 organizations across at least six industries (software, manufacturing, healthcare, retail, logistics, professional services), with realistic made-up names and websites.
 - [SD-1] 40 contacts: about 15 leads, 10 qualified, 15 customers, each at one of the organizations.
-- [SD-1] 43 deals: 18 open (3 to 5 at each open stage, at least 3 of them late) and 25 closed (about 17 Won and 8 Lost), with close dates spread over the past 12 months so every month has at least one. That gives the won and lost chart and the revenue chart real shape. Values from $2,000 to $120,000.
+- [SD-1] 43 deals: 18 open (3 to 5 at each open stage, at least 3 of them late) and 25 closed (about 17 Won and 8 Lost), with close dates spread over the past 12 months so every month has at least one. That gives the won and lost chart and the revenue chart real shape. Values from £2,000 to £120,000.
 - [SD-1] 80 activities over the past 12 months, a mix of notes, calls and emails, some on a contact only, some on a deal only, some on both. About 8 with follow-ups due in the next two weeks and 4 overdue.
 - [SD-1] Stage-change entries for every deal that has moved past New, in a believable order, so the funnel and timelines look real.
 

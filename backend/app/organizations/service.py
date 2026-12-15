@@ -27,13 +27,13 @@ def _query():
         select(func.coalesce(func.sum(deals.c.value_cents), 0))
         .where(open_deal)
         .scalar_subquery()
-        .label("open_cents"),
+        .label("open_pence"),
     )
 
 
 def _to_api(row: Any) -> dict[str, Any]:
     org = dict(row)
-    org["open_value"] = deals_service.cents_to_dollars(org.pop("open_cents"))
+    org["open_value"] = deals_service.pence_to_pounds(org.pop("open_pence"))
     return org
 
 
