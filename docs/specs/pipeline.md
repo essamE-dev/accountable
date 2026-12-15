@@ -10,9 +10,9 @@ The board of deals by stage, with drag and drop. Part of the spec; the summary a
 
 ### Pipeline order
 
-[BR-5] Each card has a `position` number. Dropping a card between two others gives it the midpoint of their positions. Dropping at the top or bottom of a column gives it the first position minus 1 or the last position plus 1. If two neighbours get too close together (less than 0.000001 apart), the backend renumbers that column 1, 2, 3 and so on. [BR-6] A new deal added in a column goes to the top. [BR-7] A stage changed in the form puts the deal at the top of its new column.
+[BR-5] Each card has a `position` number. Dropping a card between two others gives it the midpoint of their positions. Dropping at the top or bottom of a column gives it the first position minus 1 or the last position plus 1. If two neighbours get too close together (less than 0.000001 apart), the backend renumbers that column 1, 2, 3 and so on. Moving a card counts as a change to that deal by the person who moved it; being renumbered doesn't (BR-17 in `accounts.md`). [BR-6] A new deal added in a column goes to the top. [BR-7] A stage changed in the form puts the deal at the top of its new column.
 
-[BR-8] The board's totals and the columns' totals update on the screen as soon as the card is dropped (an optimistic update), and roll back with an error message if the save fails.
+[BR-8] The board's totals and the columns' totals update on the screen as soon as the card is dropped (an optimistic update), and roll back with an error message if the save fails, including when someone else has deleted the deal.
 
 ## API
 

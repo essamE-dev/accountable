@@ -19,10 +19,10 @@ A potential sale.
 | organization_id | integer, nullable, FK, `ON DELETE SET NULL` | required on create and edit |
 | contact_id | integer, nullable, FK, `ON DELETE SET NULL` | the main contact, required on create and edit |
 | stage | text | `new`, `qualified`, `proposal`, `negotiation`, `won`, `lost` |
-| value_cents | integer | [DM-5] required, from $0 to $1,000,000,000. Stored in cents, shown in US dollars |
+| value_cents | big integer | [DM-5] required, from $0 to $1,000,000,000. Stored in cents, shown in US dollars. A 64-bit integer, because an ordinary Postgres integer counting cents stops at about $21 million |
 | probability | integer | 0 to 100, filled in from the stage |
 | close_date | date | required, the expected or actual close date |
-| position | real | the card's place in its column, lower is higher up |
+| position | double precision | the card's place in its column, lower is higher up |
 
 ## Business rules
 
@@ -51,7 +51,7 @@ A potential sale.
 
 ### Stage-change entries
 
-[BR-4] Every stage change, however it happens, adds an activity: type `stage_change`, on the deal, `occurred_at` now, description "Moved from Proposal to Negotiation". It shows in the deal's timeline, in its organization's timeline and in the dashboard's recent activity. Creating a deal doesn't add one.
+[BR-4] Every stage change, however it happens, adds an activity: type `stage_change`, on the deal, `occurred_at` now, description "Moved from Proposal to Negotiation", added by the person who changed the stage. It shows in the deal's timeline, in its organization's timeline and in the dashboard's recent activity. Creating a deal doesn't add one.
 
 ## API
 

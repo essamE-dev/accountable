@@ -17,7 +17,7 @@ The landing page: figures and charts on how sales are going. Part of the spec; t
 
 ### Dashboard
 
-The landing page: how sales are going at a glance. [UI-13] All figures come from `GET /api/dashboard`. Charts are built with Recharts.
+The landing page: how sales are going at a glance, for the whole team. [UI-13] All figures come from `GET /api/dashboard`. Charts are built with Recharts.
 
 The page title has the date under it in Instrument Serif, with "Log activity" and "Add deal" buttons on the right.
 
@@ -30,6 +30,6 @@ Then three rows of two panels: the revenue line chart (wider) beside the won and
 - **Pipeline by stage**: a horizontal bar for each open stage in its stage colour. The pale part is the stage's value and the solid part its expected revenue, with both figures on the right.
 - **Sales funnel**: the value reaching each stage, New to Won, as narrowing bars, with the share of value that made it to the next stage.
 - **Follow-ups**: one list, overdue first (dated in Raspberry, "Overdue · 2 Dec") then upcoming in the next 14 days, each with a Done checkbox and a link to the contact or deal. The panel title shows how many of each.
-- **Recent activity**: the latest 10 activities, including stage changes, each with a tinted icon for its type and a link.
+- **Recent activity**: the latest 10 activities, including stage changes, each with a tinted icon for its type, who added it (UI-23 in `accounts.md`) and a link.
 
 [UI-14] Each chart has a plain title, a tooltip with exact figures in US dollars, and a short empty state if there's no data.

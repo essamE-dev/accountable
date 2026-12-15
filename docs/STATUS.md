@@ -1,5 +1,7 @@
 The MVP is built: all phases in `docs/changes/mvp/plan.md` are done and `npm test` passes. See "Running it" below.
 
+- Spec for sign-in, search and the user menu (15 Dec, branch `multi-user`): `docs/spec.md` and the area files describe the product with `docs/changes/multi-user/intent.md` built. New area files: `accounts.md` (sign-in, people, user menu, who added what) and `search.md`. The sidebar's Dark mode switch (UI-17) is retired. None of it is built yet, and the plan comes next. `docs/TECH_STACK.md`, the "Running it" steps below and the `ui-check` agent still describe the app before this change; they're updated as it's built.
+
 - Spec split by area (14 Dec, branch `multi-user`): `docs/spec.md` is now a short summary (problem, users, constraints, not built yet, scope) with an index, and the detail moved into one file per area in `docs/specs/`: `shared.md`, `organizations.md`, `contacts.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`, `design.md`, `platform.md` and `testing.md`. The text and every requirement ID are unchanged; only cross-references such as "section 5" now name the file. Checked against the old file: every ID and every line is still there, apart from those pointers. `AGENTS.md` says to read `docs/spec.md` first, then only the area files a change touches, and to keep every affected spec file up to date in the same change. `docs/REVIEW.md`'s spec passes and the `reviewer` and `ui-check` agents now cover the area files. The ID coverage command in `docs/changes/mvp/plan.md` still greps `docs/spec.md` alone; it's history and was left as it is. No code changed.
 
 - Dark mode (12 Dec, branch `dark-mode`, `docs/changes/dark-mode/plan.md` phases 0 to 4 done): a "Dark mode" switch at the bottom of the sidebar turns the whole app dark at once, remembered in `localStorage` and applied by an inline script in `index.html` before the first paint. Every colour is now a token named by use in `shared/styles/tokens.css`, with the dark values in one `:root[data-theme="dark"]` block. Stage, status, activity icon and chart colours point at tokens. A new check (`scripts/check-colours.mjs`, part of `npm run check`) fails on any colour value outside `tokens.css`. Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
@@ -79,3 +81,37 @@ A review of the `mvp` branch against `docs/REVIEW.md` found these. All five are 
 3. **Minor. A very large deal value gave a 500.** Neither Pydantic nor Zod had an upper limit, so `1e30` overflowed SQLite's integer and the user saw "Something went wrong" instead of a field message. Status: Fixed: values are limited to $1,000,000,000 in Pydantic and Zod, with the message "Enter a value from $0 to $1,000,000,000"; tests in `test_validation.py` and `schema.test.ts`.
 4. **Minor. The delete dialog used activity wording when its counts failed to load.** `shared/ui/DeleteFlow.tsx` drew the error state as "Delete activity" for every record type. Status: Fixed: the dialog now takes its kind and text, so the error state says "Delete organization" / "Delete Acme Ltd?" with the Delete button disabled; test in `DeleteFlow.test.tsx`.
 5. **Minor. Stray `test-results 2/.last-run.json` committed** (a OneDrive duplicate of Playwright's folder). Status: Fixed: removed, and `.gitignore` now ignores `test-results*/`.
+
+## Managing people in Supabase
+
+For whoever manages Accountable. This applies to the team's app once the `multi-user` change is built; local mode has its own made-up teammates. The SQL hasn't been run against the project yet, so try it on a test user first.
+
+**Once, at the start:** in Supabase's Authentication settings, turn off "Allow new users to sign up".
+
+**Add a person**
+
+1. In Supabase, open Authentication, then Users, and add a user with their email and a password. Tick the option to confirm the user automatically, so no email is needed.
+2. Set their display name. Open the SQL Editor, put in their name and email, and run:
+
+   ```sql
+   update auth.users
+   set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+     || jsonb_build_object('display_name', 'Maya Torres')
+   where email = 'maya@example.com'
+   returning email, raw_user_meta_data ->> 'display_name' as display_name;
+   ```
+
+   It should return one row with the new name. No rows means the email doesn't match a user. The name shows in Accountable the next time they sign in. Without a name, Accountable shows their email.
+
+**Give someone a new password**
+
+Don't remove and add them again: they'd get a new ID. In the SQL Editor, run this, then pass the password on privately:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('new-password-here', extensions.gen_salt('bf'))
+where email = 'maya@example.com'
+returning email;
+```
+
+Clear the query afterwards, so the password isn't left in the editor.
