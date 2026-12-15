@@ -1,6 +1,7 @@
 """The database engine. The only SQLite-specific code in the backend lives here."""
 
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -9,7 +10,6 @@ from sqlalchemy import Connection, Engine, create_engine, event
 from sqlalchemy.pool import NullPool
 
 from backend.app.core.config import db_path
-from backend.app.core.tables import metadata
 
 _engine: Engine | None = None
 _engine_path: Path | None = None
@@ -48,12 +48,17 @@ def dispose_engine() -> None:
     _engine_path = None
 
 
-def database_exists() -> bool:
-    return db_path().exists()
+@contextmanager
+def migration_connection() -> Generator[Connection]:
+    """One transaction for all the migrations, holding the database's write lock.
 
-
-def create_tables() -> None:
-    metadata.create_all(get_engine())
+    Python's SQLite driver doesn't open a transaction for table changes by itself, so
+    without BEGIN a failed migration would leave the database half changed. IMMEDIATE
+    makes a second copy of the app wait its turn.
+    """
+    with get_engine().begin() as conn:
+        conn.exec_driver_sql("BEGIN IMMEDIATE")
+        yield conn
 
 
 def get_conn() -> Iterator[Connection]:

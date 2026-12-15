@@ -32,7 +32,7 @@ def pence_to_pounds(pence: int) -> float:
 
 def to_api(row: Any) -> dict[str, Any]:
     deal = dict(row)
-    pence = deal.pop("value_cents")
+    pence = deal.pop("value_pence")
     deal["value"] = pence_to_pounds(pence)
     deal["expected_value"] = pence_to_pounds(round(pence * deal["probability"] / 100))
     deal["is_late"] = rules.is_late(deal["stage"], deal["close_date"], clock.today())
@@ -87,7 +87,7 @@ def create_deal(conn: Connection, data: DealIn) -> dict[str, Any]:
             organization_id=data.organization_id,
             contact_id=data.contact_id,
             stage=data.stage,
-            value_cents=data.value_pence,
+            value_pence=data.value_pence,
             probability=probability,
             close_date=data.close_date,
             position=_top_of(conn, data.stage),
@@ -123,7 +123,7 @@ def update_deal(conn: Connection, deal_id: int, data: DealIn) -> dict[str, Any]:
         "organization_id": data.organization_id,
         "contact_id": data.contact_id,
         "stage": data.stage,
-        "value_cents": data.value_pence,
+        "value_pence": data.value_pence,
         "probability": data.probability,
         "close_date": data.close_date,
     }

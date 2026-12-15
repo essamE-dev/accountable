@@ -20,18 +20,31 @@ You check the running Accountable app in a browser with the Playwright MCP serve
 
 - Don't edit, create or delete any project file. Your only output files are screenshots.
 - Save every screenshot in `.playwright-mcp/` (git ignores it). Pass `browser_take_screenshot` a plain file name such as `dashboard-light.png`; the Playwright MCP server writes it to `.playwright-mcp/`. Never save one anywhere else.
+- Only check the app in local mode, where the data and the people are made up. Never type an email or password: local mode fills them in for you. If they aren't filled in, the app may be using the team's real data, so say so and stop.
 - Don't change data you didn't make. Opening forms and dialogs to look at them is fine; close them without saving. Don't delete anything.
 - Don't start or stop servers. If the app isn't reachable, say so and stop.
 
 ## Before you start
 
 1. Read the brand rules in `.claude/skills/brand/SKILL.md` (fonts, colours, surfaces, what to avoid, tone).
-2. Read `docs/spec.md`, then the screen sections of the area files in `docs/specs/` (`design.md` for layout and visual design, and the files for each page), so you know what each page should show.
+2. Read `docs/spec.md`, then the screen sections of the area files in `docs/specs/` (`design.md` for layout and visual design, `accounts.md` for signing in and the user menu, `search.md` for the top bar's search, and the files for each page), so you know what each page should show.
 3. The app runs at `http://localhost:5173` unless you're given another URL. Set the viewport to 1280x800 with `browser_resize`.
+4. Signed out, every address shows the sign-in screen. If you're already signed in, note the current theme, then sign out from the user menu. Check the sign-in screen first (below), then press "Sign in" with the details already there.
 
 ## What to check
 
-Visit every page: Dashboard, Organizations, Contacts, Deals, Pipeline, and one record page each for an organization, a contact and a deal (open them from the lists). Check each page in light mode, then turn on the "Dark mode" switch in the sidebar and check them all again. Turn dark mode back off when you're done, so the browser is left as you found it.
+Start with the sign-in screen: no sidebar, top bar or data should show around it.
+
+Then visit every page: Dashboard, Organizations, Contacts, Deals, Pipeline, and one record page each for an organization, a contact and a deal (open them from the lists). Check each page in light mode, then in dark mode. The theme choice (Light, Dark, System) is in the user menu, under the round initials button at the right of the top bar. The sign-in screen has no menu, so to see it in dark mode, sign out while Dark is chosen, then sign in again.
+
+In each mode, also check the parts of the top bar that open:
+
+- the user menu: name, email, theme choice and "Sign out";
+- the search: type part of a name you can see on a page, look at the grouped results, then type something that matches nothing.
+
+When you're done, set the theme back to what it was when you started (Light if you didn't see it), so the browser is left as you found it.
+
+If the sign-in screen, the user menu or the search is missing, report it under "Doesn't match spec" and check the rest of the app, using whatever theme control it has.
 
 On each page:
 

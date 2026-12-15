@@ -9,6 +9,7 @@ from typing import Any
 from sqlalchemy import Connection, delete, insert
 
 from backend.app.core import clock, db, tables
+from backend.app.core.migrate import migrate
 from backend.app.deals.rules import DEFAULT_PROBABILITY, OPEN_STAGES, stage_change_text
 
 from . import names
@@ -124,7 +125,7 @@ def build(today: date) -> SampleData:
                 "organization_id": org_id,
                 "contact_id": rng.choice(contacts_by_org[org_id]),
                 "stage": stage,
-                "value_cents": rng.randrange(2_000, 120_001, 500) * 100,
+                "value_pence": rng.randrange(2_000, 120_001, 500) * 100,
                 "probability": DEFAULT_PROBABILITY[stage],
                 "close_date": close,
                 "position": float(position_in[stage]),
@@ -238,8 +239,13 @@ def load(conn: Connection, data: SampleData) -> None:
 
 
 def reset_to_sample_data() -> SampleData:
+    """Bring the tables up to date, then empty and refill them."""
+    migrate()
+    return fill_with_sample_data()
+
+
+def fill_with_sample_data() -> SampleData:
     """Empty and refill every table in one transaction, without deleting the file."""
-    db.create_tables()
     data = build(clock.today())
     with db.get_engine().begin() as conn:
         load(conn, data)

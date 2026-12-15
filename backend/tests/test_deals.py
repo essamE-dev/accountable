@@ -43,7 +43,7 @@ def test_money_is_stored_as_pence(client, make):
     deal = make.deal(org["id"], contact["id"], value=0.1 + 0.2)
     with db.get_engine().connect() as conn:
         pence = conn.execute(
-            select(tables.deals.c.value_cents).where(tables.deals.c.id == deal["id"])
+            select(tables.deals.c.value_pence).where(tables.deals.c.id == deal["id"])
         ).scalar_one()
     assert pence == 30
     assert deal["value"] == 0.3

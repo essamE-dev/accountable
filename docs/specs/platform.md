@@ -37,7 +37,7 @@ package.json            npm workspaces (frontend), root scripts
 pyproject.toml, uv.lock Python project for the backend
 backend/app/            FastAPI app, grouped by feature
   main.py               app, routers, health, seed on first start
-  core/                 config, database engine, tables, clock, errors
+  core/                 config, database engine, tables, migrate, clock, errors
   accounts/             checking tokens, people, config and local sign-in
   search/               the top bar's search
   organizations/        routes, schemas, service (one folder per feature,
@@ -62,7 +62,7 @@ docs/changes/<branch>/  one folder per change: its intent.md and plan.md
 
 `shared/` holds only what two or more features use, and never imports from a feature. The app's code that differs between SQLite and Postgres is all in `backend/app/core/db.py`; migrations may differ where they have to.
 
-Frontend libraries: React Router (pages), TanStack Query (loading and saving data), TanStack Table (tables), dnd-kit (pipeline), Recharts (charts), React Hook Form with Zod (forms), Lucide (icons), `@fontsource` packages (fonts). Backend: FastAPI, SQLAlchemy Core, Pydantic, Uvicorn.
+Frontend libraries: React Router (pages), TanStack Query (loading and saving data), TanStack Table (tables), dnd-kit (pipeline), Recharts (charts), React Hook Form with Zod (forms), Lucide (icons), `@fontsource` packages (fonts). Sign-in uses `@supabase/auth-js`. Backend: FastAPI, SQLAlchemy Core, Alembic (migrations), psycopg (Postgres), PyJWT (checking tokens), Pydantic, Uvicorn.
 
 [CMD-2] Commands, the same on Mac, Linux and Windows:
 

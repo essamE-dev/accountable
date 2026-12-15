@@ -24,7 +24,7 @@ def _query():
         count(contacts, contacts.c.organization_id == org_id).label("contact_count"),
         count(deals, deals.c.organization_id == org_id).label("deal_count"),
         count(deals, open_deal).label("open_deal_count"),
-        select(func.coalesce(func.sum(deals.c.value_cents), 0))
+        select(func.coalesce(func.sum(deals.c.value_pence), 0))
         .where(open_deal)
         .scalar_subquery()
         .label("open_pence"),

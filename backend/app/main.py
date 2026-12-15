@@ -6,21 +6,19 @@ from fastapi.exceptions import RequestValidationError
 
 from backend.app.activities.routes import router as activities_router
 from backend.app.contacts.routes import router as contacts_router
-from backend.app.core import db
 from backend.app.core.errors import FieldError, field_error_handler, validation_handler
+from backend.app.core.migrate import migrate
 from backend.app.dashboard.routes import router as dashboard_router
 from backend.app.deals.routes import router as deals_router
 from backend.app.organizations.routes import router as organizations_router
-from backend.app.seed.run import reset_to_sample_data
+from backend.app.seed.run import fill_with_sample_data
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
     # A new database starts with the sample data (spec SD-3).
-    if db.database_exists():
-        db.create_tables()
-    else:
-        reset_to_sample_data()
+    if migrate():
+        fill_with_sample_data()
     yield
 
 

@@ -69,7 +69,7 @@ def test_mix_covers_every_status_stage_month_and_follow_up_kind():
     assert last_12 <= closed_months
     assert all(d["close_date"] <= TODAY for d in data["deals"] if d["stage"] in ("won", "lost"))
 
-    values = [d["value_cents"] for d in data["deals"]]
+    values = [d["value_pence"] for d in data["deals"]]
     assert min(values) >= 200_000 and max(values) <= 12_000_000
 
     follow_ups = [a for a in data["activities"] if a["follow_up_date"] and not a["follow_up_done"]]

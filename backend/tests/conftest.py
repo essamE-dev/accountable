@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.core import clock, db
+from backend.app.core.migrate import migrate
 
 FIXED_NOW = datetime(2026, 12, 9, 10, 0, 0)
 
@@ -14,7 +15,7 @@ def fresh_database(tmp_path, monkeypatch) -> Iterator[None]:
     """A fresh temporary database and a fixed date (9 Dec 2026) for each test."""
     monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "test.db"))
     db.dispose_engine()
-    db.create_tables()
+    migrate()
     clock.fix(FIXED_NOW)
     yield
     clock.fix(None)
